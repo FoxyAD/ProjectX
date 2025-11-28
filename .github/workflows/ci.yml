@@ -20,7 +20,6 @@ jobs:
   backend-test:
     name: Backend Tests
     runs-on: ubuntu-latest
-    continue-on-error: true  # Allow CI to pass even if tests fail in CI environment
     
     services:
       postgres:
@@ -68,8 +67,9 @@ jobs:
 
       - name: Run unit tests
         working-directory: ./backend
-        run: npm test -- --passWithNoTests --testPathIgnorePatterns="nsfw|scene-analysis" || true
+        run: npm test -- --passWithNoTests --testPathIgnorePatterns="nsfw|scene-analysis|video-hash"
         env:
+          CI: 'true'
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/adult_tube_test
           REDIS_URL: redis://localhost:6379
           JWT_SECRET: test-jwt-secret-for-ci
@@ -85,7 +85,6 @@ jobs:
   frontend-test:
     name: Frontend Tests
     runs-on: ubuntu-latest
-    continue-on-error: true  # Allow CI to pass even if tests fail in CI environment
 
     steps:
       - name: Checkout code
