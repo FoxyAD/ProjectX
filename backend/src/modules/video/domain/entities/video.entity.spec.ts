@@ -79,6 +79,7 @@ describe('Video Entity', () => {
         'Description',
         'ready',
         120,
+        '1080p',
         'https://cdn.example.com/video.m3u8',
         'https://cdn.example.com/thumb.jpg',
         100,
@@ -107,6 +108,7 @@ describe('Video Entity', () => {
         'Description',
         'ready',
         120,
+        '1080p',
         'https://cdn.example.com/video.m3u8',
         null,
         0,
@@ -123,7 +125,7 @@ describe('Video Entity', () => {
     it('should mark processing video as ready', () => {
       const video = Video.create('Test Video', 'Description', 'user-123');
       
-      video.markAsReady('https://cdn.example.com/video.m3u8', 120, 'https://cdn.example.com/thumb.jpg');
+      video.markAsReady('https://cdn.example.com/video.m3u8', 120, '1080p', 'https://cdn.example.com/thumb.jpg');
 
       expect(video.status.isReady()).toBe(true);
       expect(video.hlsUrl).toBe('https://cdn.example.com/video.m3u8');
@@ -135,7 +137,7 @@ describe('Video Entity', () => {
       const video = Video.create('Test Video', 'Description', 'user-123');
       video.clearEvents(); // Clear creation event
 
-      video.markAsReady('https://cdn.example.com/video.m3u8', 120);
+      video.markAsReady('https://cdn.example.com/video.m3u8', 120, '1080p');
 
       expect(video.domainEvents).toHaveLength(1);
       expect(video.domainEvents[0]).toBeInstanceOf(VideoReadyEvent);
@@ -147,17 +149,17 @@ describe('Video Entity', () => {
 
     it('should throw error if video is not processing', () => {
       const video = Video.create('Test Video', 'Description', 'user-123');
-      video.markAsReady('https://cdn.example.com/video.m3u8', 120);
+      video.markAsReady('https://cdn.example.com/video.m3u8', 120, '1080p');
 
       expect(() => {
-        video.markAsReady('https://cdn.example.com/other.m3u8', 120);
+        video.markAsReady('https://cdn.example.com/other.m3u8', 120, '720p');
       }).toThrow('Can only mark processing videos as ready');
     });
 
     it('should allow marking ready without thumbnail', () => {
       const video = Video.create('Test Video', 'Description', 'user-123');
       
-      video.markAsReady('https://cdn.example.com/video.m3u8', 120);
+      video.markAsReady('https://cdn.example.com/video.m3u8', 120, '1080p');
 
       expect(video.status.isReady()).toBe(true);
       expect(video.thumbnailUrl).toBeNull();
@@ -175,7 +177,7 @@ describe('Video Entity', () => {
 
     it('should throw error if video is not processing', () => {
       const video = Video.create('Test Video', 'Description', 'user-123');
-      video.markAsReady('https://cdn.example.com/video.m3u8', 120);
+      video.markAsReady('https://cdn.example.com/video.m3u8', 120, '1080p');
 
       expect(() => {
         video.markAsFailed();
@@ -186,7 +188,7 @@ describe('Video Entity', () => {
   describe('incrementViews()', () => {
     it('should increment view count for ready video', () => {
       const video = Video.create('Test Video', 'Description', 'user-123');
-      video.markAsReady('https://cdn.example.com/video.m3u8', 120);
+      video.markAsReady('https://cdn.example.com/video.m3u8', 120, '1080p');
 
       expect(video.viewsCount).toBe(0);
       
@@ -234,6 +236,7 @@ describe('Video Entity', () => {
         'Different Description',
         'ready',
         120,
+        '1080p',
         'https://cdn.example.com/video.m3u8',
         null,
         100,
