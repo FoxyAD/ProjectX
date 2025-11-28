@@ -1,5 +1,15 @@
 # Database Scripts
 
+## Available Scripts
+
+| Script | Description |
+|--------|-------------|
+| `seed-production.sql` | Creates clean production DB |
+| `reset-database.sql` | Truncates ALL tables (dev only!) |
+| `setup-minio.sql` | Configures MinIO storage settings |
+
+---
+
 ## Production Seed
 
 Creează o bază de date curată pentru producție cu:
