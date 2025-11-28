@@ -56,7 +56,7 @@ export function SearchBar({ className = '', placeholder = 'Search videos...' }: 
   const searchRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
-  const debounceTimer = useRef<NodeJS.Timeout>();
+  const debounceTimer = useRef<NodeJS.Timeout>(undefined);
 
   // Debounced fetch suggestions
   const fetchSuggestions = useCallback(async (searchQuery: string) => {

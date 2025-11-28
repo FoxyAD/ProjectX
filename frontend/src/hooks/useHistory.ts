@@ -74,11 +74,11 @@ export function useHistory() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['history'] });
-      showToast('Watch history cleared', 'success');
+      showToast.success('Watch history cleared');
     },
     onError: (error: any) => {
       historyLogger.error('Failed to clear history', error);
-      showToast('Failed to clear history', 'error');
+      showToast.error('Failed to clear history');
     },
   });
 
@@ -90,11 +90,11 @@ export function useHistory() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['history'] });
-      showToast('Removed from history', 'success');
+      showToast.success('Removed from history');
     },
     onError: (error: any) => {
       historyLogger.error('Failed to remove from history', error);
-      showToast('Failed to remove from history', 'error');
+      showToast.error('Failed to remove from history');
     },
   });
 

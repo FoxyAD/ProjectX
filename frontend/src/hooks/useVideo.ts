@@ -67,11 +67,11 @@ export function useVideo(videoId: string) {
     onSuccess: () => {
       // Invalidate and refetch
       queryClient.invalidateQueries({ queryKey: ['video', videoId] });
-      showToast(video?.userHasLiked ? 'Like removed' : 'Video liked!', 'success');
+      showToast.success(video?.userHasLiked ? 'Like removed' : 'Video liked!');
     },
     onError: (error: any) => {
       videoLogger.error('Like operation failed', error);
-      showToast('Failed to like video', 'error');
+      showToast.error('Failed to like video');
     },
   });
 
@@ -83,11 +83,11 @@ export function useVideo(videoId: string) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['video', videoId] });
-      showToast('Video disliked', 'success');
+      showToast.success('Video disliked');
     },
     onError: (error: any) => {
       videoLogger.error('Dislike operation failed', error);
-      showToast('Failed to dislike video', 'error');
+      showToast.error('Failed to dislike video');
     },
   });
 
@@ -105,14 +105,13 @@ export function useVideo(videoId: string) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['video', videoId] });
       queryClient.invalidateQueries({ queryKey: ['favorites'] });
-      showToast(
-        video?.userHasFavorited ? 'Removed from favorites' : 'Added to favorites!',
-        'success'
+      showToast.success(
+        video?.userHasFavorited ? 'Removed from favorites' : 'Added to favorites!'
       );
     },
     onError: (error: any) => {
       videoLogger.error('Favorite operation failed', error);
-      showToast('Failed to update favorites', 'error');
+      showToast.error('Failed to update favorites');
     },
   });
 

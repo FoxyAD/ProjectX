@@ -15,11 +15,12 @@ interface StorageConfig {
     baseUrl: string;
   };
   sftp?: {
-    host: string;
-    port: number;
-    username: string;
-    password: string;
-    basePath: string;
+    host?: string;
+    port?: number;
+    username?: string;
+    password?: string;
+    basePath?: string;
+    publicUrl?: string;
   };
   s3?: {
     region: string;
@@ -108,11 +109,11 @@ export default function AdminSettingsPage() {
         payload.sftpBasePath = config.sftp?.basePath || '/';
         payload.sftpPublicUrl = config.sftp?.publicUrl || '';
       } else if (['s3', 'wasabi', 'r2', 'backblaze'].includes(selectedProvider)) {
-        payload.s3Region = config.s3.region;
-        payload.s3Bucket = config.s3.bucket;
-        payload.s3AccessKeyId = config.s3.accessKeyId;
-        payload.s3SecretAccessKey = config.s3.secretAccessKey;
-        payload.s3Endpoint = config.s3.endpoint;
+        payload.s3Region = config.s3?.region || '';
+        payload.s3Bucket = config.s3?.bucket || '';
+        payload.s3AccessKeyId = config.s3?.accessKeyId || '';
+        payload.s3SecretAccessKey = config.s3?.secretAccessKey || '';
+        payload.s3Endpoint = config.s3?.endpoint || '';
       }
 
       const { data } = await api.post('/admin/settings/storage/test', payload);

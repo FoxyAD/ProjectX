@@ -55,12 +55,12 @@ export function useFavorites() {
     onSuccess: (_data, videoId) => {
       queryClient.invalidateQueries({ queryKey: ['favorites'] });
       queryClient.invalidateQueries({ queryKey: ['video', videoId] });
-      showToast('Added to favorites!', 'success');
+      showToast.success('Added to favorites!');
     },
     onError: (error: any, videoId) => {
       favoritesLogger.error('Failed to add favorite', error, { videoId });
       const message = error.response?.data?.message || 'Failed to add to favorites';
-      showToast(message, 'error');
+      showToast.error(message);
     },
   });
 
@@ -73,12 +73,12 @@ export function useFavorites() {
     onSuccess: (_data, videoId) => {
       queryClient.invalidateQueries({ queryKey: ['favorites'] });
       queryClient.invalidateQueries({ queryKey: ['video', videoId] });
-      showToast('Removed from favorites', 'success');
+      showToast.success('Removed from favorites');
     },
     onError: (error: any, videoId) => {
       favoritesLogger.error('Failed to remove favorite', error, { videoId });
       const message = error.response?.data?.message || 'Failed to remove from favorites';
-      showToast(message, 'error');
+      showToast.error(message);
     },
   });
 

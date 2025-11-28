@@ -68,12 +68,12 @@ export function useComments(videoId: string) {
     onSuccess: () => {
       commentsLogger.info('Comment posted successfully');
       queryClient.invalidateQueries({ queryKey: ['comments', videoId] });
-      showToast('Comment posted!', 'success');
+      showToast.success('Comment posted!');
     },
     onError: (error: any) => {
       commentsLogger.error('Failed to post comment', error);
       const message = error.response?.data?.message || 'Failed to post comment';
-      showToast(message, 'error');
+      showToast.error(message);
     },
   });
 
@@ -88,7 +88,7 @@ export function useComments(videoId: string) {
     },
     onError: (error: any) => {
       commentsLogger.error('Failed to like comment', error);
-      showToast('Failed to like comment', 'error');
+      showToast.error('Failed to like comment');
     },
   });
 
@@ -103,7 +103,7 @@ export function useComments(videoId: string) {
     },
     onError: (error: any) => {
       commentsLogger.error('Failed to dislike comment', error);
-      showToast('Failed to dislike comment', 'error');
+      showToast.error('Failed to dislike comment');
     },
   });
 
@@ -115,11 +115,11 @@ export function useComments(videoId: string) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['comments', videoId] });
-      showToast('Comment deleted', 'success');
+      showToast.success('Comment deleted');
     },
     onError: (error: any) => {
       commentsLogger.error('Failed to delete comment', error);
-      showToast('Failed to delete comment', 'error');
+      showToast.error('Failed to delete comment');
     },
   });
 

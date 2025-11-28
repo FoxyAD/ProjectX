@@ -66,13 +66,13 @@ export function useAuth() {
       // Update auth state
       setUser(data.user);
       
-      showToast('Welcome back!', 'success');
+      showToast.success('Welcome back!');
     },
     onError: (error: any) => {
       authLogger.error('Login failed', error);
       
       const message = error.response?.data?.message || 'Invalid email or password';
-      showToast(message, 'error');
+      showToast.error(message);
     },
   });
 
@@ -97,13 +97,13 @@ export function useAuth() {
       // Update auth state
       setUser(data.user);
       
-      showToast('Account created successfully!', 'success');
+      showToast.success('Account created successfully!');
     },
     onError: (error: any) => {
       authLogger.error('Registration failed', error);
       
       const message = error.response?.data?.message || 'Registration failed. Please try again.';
-      showToast(message, 'error');
+      showToast.error(message);
     },
   });
 
