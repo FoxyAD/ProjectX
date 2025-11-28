@@ -49,7 +49,7 @@ INSERT INTO users (id, email, password, role, username, display_name, created_at
 VALUES (
   'a0000000-0000-0000-0000-000000000001',
   'admin@velled.com',
-  '$2b$10$rKN3qY8kZX5JHxYqZvXQ5e.VGX0FXqHQX3qHQX3qHQX3qHQX3qHQXe', -- admin123
+  '$2b$10$A5m3seQpZLjvYPQjb5QlG.nkka4rdm5n78QMlwHTFGLdzxMqCDNwm', -- admin123
   'ADMIN',
   'admin',
   'Administrator',
