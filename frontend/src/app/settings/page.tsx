@@ -59,6 +59,16 @@ export default function SettingsPage() {
     enabled: isAuthenticated,
   });
 
+  // Load user settings from backend
+  const { data: settings } = useQuery({
+    queryKey: ['settings'],
+    queryFn: async () => {
+      const { data } = await api.get('/users/me/settings');
+      return data;
+    },
+    enabled: isAuthenticated,
+  });
+
   // Load profile data into state when it arrives
   useEffect(() => {
     if (profile) {
@@ -67,6 +77,29 @@ export default function SettingsPage() {
       setAvatarPreview(profile.avatar || null);
     }
   }, [profile]);
+
+  // Load settings data into state when it arrives
+  useEffect(() => {
+    if (settings) {
+      // Privacy
+      setProfileVisibility(settings.profileVisibility || 'public');
+      setWatchHistory(settings.saveWatchHistory ?? true);
+      setShowFavorites(settings.showFavoritesPublicly ?? true);
+      setActivityStatus(settings.showActivityStatus ?? false);
+      // Playback
+      setAutoplay(settings.autoplay ?? true);
+      setDefaultQuality(settings.defaultQuality || 'auto');
+      setPlaybackSpeed(settings.playbackSpeed || '1');
+      setSubtitles(settings.alwaysShowSubtitles ?? false);
+      setTheaterMode(settings.defaultTheaterMode ?? false);
+      // Notifications
+      setEmailNotifs(settings.emailNotifications ?? true);
+      setNewUploads(settings.notifyNewUploads ?? true);
+      setComments(settings.notifyComments ?? true);
+      setLikes(settings.notifyLikes ?? false);
+      setReplies(settings.notifyReplies ?? true);
+    }
+  }, [settings]);
 
   // Avatar upload mutation
   const avatarUploadMutation = useMutation({
@@ -127,11 +160,34 @@ export default function SettingsPage() {
 
   const handleSave = async () => {
     try {
+      // Save profile (username, displayName)
       await api.put('/users/me', {
         displayName,
         username,
       });
+
+      // Save all settings
+      await api.put('/users/me/settings', {
+        // Privacy
+        profileVisibility,
+        saveWatchHistory: watchHistory,
+        showFavoritesPublicly: showFavorites,
+        showActivityStatus: activityStatus,
+        // Playback
+        autoplay,
+        defaultQuality,
+        playbackSpeed,
+        alwaysShowSubtitles: subtitles,
+        defaultTheaterMode: theaterMode,
+        // Notifications
+        emailNotifications: emailNotifs,
+        notifyNewUploads: newUploads,
+        notifyComments: comments,
+        notifyLikes: likes,
+        notifyReplies: replies,
+      });
       
+      showToast.success('Settings saved successfully!');
       setSuccessToastVisible(true);
       setTimeout(() => setSuccessToastVisible(false), 3000);
     } catch (error) {

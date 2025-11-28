@@ -7,7 +7,10 @@ import { CreatorGuard } from '../../../../../shared/guards';
 import { CurrentUser, CurrentUserData } from '../../../../../shared/decorators';
 import { UpdateProfileDto } from '../../../application/commands/update-profile/update-profile.dto';
 import { UpdateProfileCommand } from '../../../application/commands/update-profile/update-profile.command';
+import { UpdateSettingsDto } from '../../../application/commands/update-settings/update-settings.dto';
+import { UpdateSettingsCommand } from '../../../application/commands/update-settings/update-settings.command';
 import { GetUserProfileQuery } from '../../../application/queries/get-user-profile/get-user-profile.query';
+import { GetUserSettingsQuery } from '../../../application/queries/get-user-settings/get-user-settings.query';
 import { GetMyVideosQuery } from '../../../application/queries/get-my-videos/get-my-videos.query';
 import { GetCreatorAnalyticsQuery } from '../../../application/queries/get-creator-analytics/get-creator-analytics.query';
 import { GetMyVideosCommentsQuery } from '../../../application/queries/get-my-videos-comments/get-my-videos-comments.query';
@@ -15,6 +18,23 @@ import { SubscribeCommand } from '../../../application/commands/subscribe/subscr
 import { UnsubscribeCommand } from '../../../application/commands/unsubscribe/unsubscribe.command';
 import { ApplyCreatorCommand } from '../../../application/commands/apply-creator/apply-creator.command';
 import { ApplyCreatorDto } from '../../../application/dtos/apply-creator.dto';
+
+interface UserSettings {
+  profileVisibility: string;
+  saveWatchHistory: boolean;
+  showFavoritesPublicly: boolean;
+  showActivityStatus: boolean;
+  autoplay: boolean;
+  defaultQuality: string;
+  playbackSpeed: string;
+  alwaysShowSubtitles: boolean;
+  defaultTheaterMode: boolean;
+  emailNotifications: boolean;
+  notifyNewUploads: boolean;
+  notifyComments: boolean;
+  notifyLikes: boolean;
+  notifyReplies: boolean;
+}
 
 @ApiTags('users')
 @Controller('users')
@@ -63,6 +83,45 @@ export class UserController {
     } catch (error: any) {
       throw new HttpException(
         error.message || 'Failed to update profile',
+        error.status || HttpStatus.INTERNAL_SERVER_ERROR,
+      );
+    }
+  }
+
+  @Get('me/settings')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get current user settings' })
+  @ApiResponse({ status: 200, description: 'User settings' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  async getSettings(@CurrentUser() user: CurrentUserData): Promise<UserSettings> {
+    try {
+      const query = new GetUserSettingsQuery(user.userId);
+      return await this.queryBus.execute(query);
+    } catch (error: any) {
+      throw new HttpException(
+        error.message || 'Failed to fetch settings',
+        error.status || HttpStatus.INTERNAL_SERVER_ERROR,
+      );
+    }
+  }
+
+  @Put('me/settings')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Update current user settings' })
+  @ApiResponse({ status: 200, description: 'Settings updated successfully' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  async updateSettings(
+    @CurrentUser() user: CurrentUserData,
+    @Body() dto: UpdateSettingsDto,
+  ): Promise<UserSettings> {
+    try {
+      const command = new UpdateSettingsCommand(user.userId, dto);
+      return await this.commandBus.execute(command);
+    } catch (error: any) {
+      throw new HttpException(
+        error.message || 'Failed to update settings',
         error.status || HttpStatus.INTERNAL_SERVER_ERROR,
       );
     }

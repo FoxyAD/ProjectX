@@ -18,6 +18,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 
 // Infrastructure
 import { UserOrmEntity } from './infrastructure/persistence/typeorm/entities/user.orm-entity';
+import { UserSettingsOrmEntity } from './infrastructure/persistence/typeorm/entities/user-settings.orm-entity';
 import { WatchHistoryOrmEntity } from './infrastructure/persistence/typeorm/entities/watch-history.orm-entity';
 import { FavoriteOrmEntity } from './infrastructure/persistence/typeorm/entities/favorite.orm-entity';
 import { SubscriptionOrmEntity } from './infrastructure/persistence/typeorm/entities/subscription.orm-entity';
@@ -71,6 +72,8 @@ import { BanCreatorHandler } from './application/commands/ban-creator/ban-creato
 import { UnbanCreatorHandler } from './application/commands/unban-creator/unban-creator.handler';
 import { BanUserHandler } from './application/commands/ban-user/ban-user.handler';
 import { UnbanUserHandler } from './application/commands/unban-user/unban-user.handler';
+import { UpdateSettingsHandler } from './application/commands/update-settings/update-settings.handler';
+import { GetUserSettingsHandler } from './application/queries/get-user-settings/get-user-settings.handler';
 
 const CommandHandlers = [
   RegisterUserHandler,
@@ -88,6 +91,7 @@ const CommandHandlers = [
   UnbanCreatorHandler,
   BanUserHandler,
   UnbanUserHandler,
+  UpdateSettingsHandler,
 ];
 
 const QueryHandlers = [
@@ -100,6 +104,7 @@ const QueryHandlers = [
   GetCreatorAnalyticsHandler,
   GetMyVideosCommentsHandler,
   GetCreatorVideosHandler,  // Admin query for creator videos
+  GetUserSettingsHandler,
 ];
 const EventHandlers: never[] = []; // No event handlers yet
 
@@ -107,7 +112,7 @@ const EventHandlers: never[] = []; // No event handlers yet
   imports: [
     CqrsModule,
     PassportModule,
-    TypeOrmModule.forFeature([UserOrmEntity, WatchHistoryOrmEntity, FavoriteOrmEntity, SubscriptionOrmEntity, CreatorApplicationOrmEntity, VideoOrmEntity]),
+    TypeOrmModule.forFeature([UserOrmEntity, UserSettingsOrmEntity, WatchHistoryOrmEntity, FavoriteOrmEntity, SubscriptionOrmEntity, CreatorApplicationOrmEntity, VideoOrmEntity]),
     JwtModule.registerAsync({
       imports: [ConfigModule],
       useFactory: (configService: ConfigService) => ({
