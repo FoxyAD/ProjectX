@@ -1,0 +1,13 @@
+# Velled.com - Adult content site with selective indexing
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /creator/
+Disallow: /settings/
+
+# Sitemap
+Sitemap: https://velled.com/sitemap.xml
+
+# Crawl delay for bots
+Crawl-delay: 10

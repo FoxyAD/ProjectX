@@ -1,0 +1,41 @@
+# Deployment Pipeline
+# Triggers on successful CI on main branch
+
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: ["CI/CD Pipeline"]
+    types:
+      - completed
+    branches: [main]
+
+jobs:
+  deploy:
+    name: Deploy to Production
+    runs-on: ubuntu-latest
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Deploy notification
+        run: |
+          echo "🚀 Deployment triggered for commit: ${{ github.sha }}"
+          echo "Branch: ${{ github.ref_name }}"
+          echo "Triggered by: ${{ github.actor }}"
+
+      # Add your deployment steps here:
+      # - SSH to server
+      # - Docker pull & restart
+      # - Database migrations
+      # - Health checks
+
+      - name: Placeholder - Add deployment steps
+        run: |
+          echo "Add your deployment configuration here:"
+          echo "1. Configure SSH secrets (SSH_HOST, SSH_USER, SSH_KEY)"
+          echo "2. Add docker-compose pull && docker-compose up -d"
+          echo "3. Add health check verification"
+          echo "4. Add rollback on failure"

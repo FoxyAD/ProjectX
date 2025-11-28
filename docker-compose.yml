@@ -1,0 +1,124 @@
+version: '3.8'
+
+services:
+  # PostgreSQL 16 - Primary Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: adult-tube-postgres
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres_dev_password
+      POSTGRES_DB: adult_tube_dev
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - adult-tube-network
+
+  # Redis 7 - Cache & Queue Backend
+  redis:
+    image: redis:7-alpine
+    container_name: adult-tube-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - adult-tube-network
+
+  # Redis Commander - GUI for Redis (Development)
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    container_name: adult-tube-redis-commander
+    restart: unless-stopped
+    ports:
+      - "8081:8081"
+    environment:
+      REDIS_HOSTS: local:redis:6379
+    depends_on:
+      - redis
+    networks:
+      - adult-tube-network
+
+  # Backend API (NestJS 11)
+  backend:
+    build:
+      context: ./backend
+      target: development
+    container_name: adult-tube-backend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+          cpus: '2.0'
+        reservations:
+          memory: 1G
+          cpus: '0.5'
+    environment:
+      NODE_ENV: development
+      NODE_OPTIONS: '--max-old-space-size=3072'
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres_dev_password
+      DB_DATABASE: adult_tube_dev
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      STORAGE_DEFAULT: local
+      STORAGE_LOCAL_PATH: ./storage
+      STORAGE_LOCAL_URL: http://localhost:3000/storage
+      JWT_SECRET: your-super-secret-jwt-key-change-in-production
+      JWT_EXPIRATION: 7d
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - adult-tube-network
+
+  # Frontend (Next.js 15)
+  frontend:
+    build:
+      context: ./frontend
+      target: development
+    container_name: adult-tube-frontend
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    environment:
+      NODE_ENV: development
+      # Development: calls backend via http://localhost:3000/api/v1
+      # Production: will use https://api.velled.com/api/v1 from .env.production
+      NEXT_PUBLIC_API_URL: http://localhost:3000/api/v1
+    depends_on:
+      - backend
+    networks:
+      - adult-tube-network
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+
+networks:
+  adult-tube-network:
+    driver: bridge

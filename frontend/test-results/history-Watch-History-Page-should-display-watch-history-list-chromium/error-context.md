@@ -1,0 +1,138 @@
+# Page snapshot
+
+```yaml
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - generic [ref=e4]:
+      - generic [ref=e5]:
+        - generic [ref=e7]: V
+        - generic [ref=e8]:
+          - heading "Velled" [level=1] [ref=e9]
+          - paragraph [ref=e10]: Premium Adult Entertainment
+      - generic [ref=e11]:
+        - heading "Age Verification Required" [level=2] [ref=e12]
+        - paragraph [ref=e13]: "Please confirm you meet the following requirements:"
+      - list [ref=e15]:
+        - listitem [ref=e16]:
+          - img [ref=e17]
+          - generic [ref=e19]:
+            - text: I am
+            - strong [ref=e20]: at least 18 years old
+        - listitem [ref=e21]:
+          - img [ref=e22]
+          - generic [ref=e24]:
+            - text: Adult content is
+            - strong [ref=e25]: legal in my jurisdiction
+        - listitem [ref=e26]:
+          - img [ref=e27]
+          - generic [ref=e29]:
+            - text: I agree to the
+            - strong [ref=e30]: Terms of Service
+      - generic [ref=e31]:
+        - button "I Confirm - Enter Site" [ref=e32] [cursor=pointer]:
+          - img [ref=e33]
+          - text: I Confirm - Enter Site
+        - button "I am under 18 - Exit" [ref=e35] [cursor=pointer]:
+          - img [ref=e36]
+          - text: I am under 18 - Exit
+      - paragraph [ref=e40]:
+        - text: By entering, you agree to our
+        - link "Terms of Service" [ref=e41] [cursor=pointer]:
+          - /url: /terms
+        - text: and
+        - link "Privacy Policy" [ref=e42] [cursor=pointer]:
+          - /url: /privacy
+        - text: . This verification is valid for 30 days.
+      - generic [ref=e44]:
+        - img [ref=e45]
+        - generic [ref=e47]: ADULTS ONLY • 18+
+    - banner [ref=e48]:
+      - generic [ref=e49]:
+        - link "V Velled" [ref=e51] [cursor=pointer]:
+          - /url: /
+          - generic [ref=e53]: V
+          - generic [ref=e54]: Velled
+        - generic [ref=e57]:
+          - img [ref=e59]
+          - textbox "Search videos..." [ref=e62]
+        - button "Sign In" [ref=e64] [cursor=pointer]:
+          - img [ref=e65]
+          - generic [ref=e68]: Sign In
+    - complementary [ref=e69]:
+      - generic [ref=e70]:
+        - navigation [ref=e71]:
+          - link "Home" [ref=e72] [cursor=pointer]:
+            - /url: /
+            - img [ref=e73]
+            - generic [ref=e76]: Home
+          - link "Trending" [ref=e77] [cursor=pointer]:
+            - /url: /trending
+            - img [ref=e78]
+            - generic [ref=e81]: Trending
+          - link "New" [ref=e82] [cursor=pointer]:
+            - /url: /new
+            - img [ref=e83]
+            - generic [ref=e85]: New
+          - link "Top Rated" [ref=e86] [cursor=pointer]:
+            - /url: /top
+            - img [ref=e87]
+            - generic [ref=e89]: Top Rated
+        - button "Categories" [ref=e91] [cursor=pointer]:
+          - generic [ref=e92]: Categories
+          - img [ref=e93]
+        - generic [ref=e95]:
+          - generic [ref=e96]:
+            - link "Privacy Policy" [ref=e97] [cursor=pointer]:
+              - /url: /privacy
+            - link "Terms of Service" [ref=e98] [cursor=pointer]:
+              - /url: /terms
+            - link "Contact" [ref=e99] [cursor=pointer]:
+              - /url: mailto:legal@velled.com
+          - generic [ref=e100]: © 2025 Velled.com. All rights reserved.
+      - button "Collapse sidebar" [ref=e101] [cursor=pointer]:
+        - img [ref=e102]
+    - main [ref=e104]:
+      - generic [ref=e105]:
+        - generic [ref=e107]:
+          - button "All" [ref=e108] [cursor=pointer]
+          - button "New" [ref=e109] [cursor=pointer]
+          - button "Popular" [ref=e110] [cursor=pointer]
+          - button "HD" [ref=e111] [cursor=pointer]
+          - button "4K" [ref=e112] [cursor=pointer]
+        - generic [ref=e113]:
+          - generic [ref=e115]:
+            - heading "All Videos" [level=2] [ref=e116]
+            - paragraph [ref=e117]: 0 videos found
+          - generic [ref=e118]:
+            - img [ref=e120]
+            - heading "No videos found" [level=3] [ref=e123]
+            - paragraph [ref=e124]: Try selecting a different filter or check back later for new content
+  - generic [ref=e128]:
+    - generic [ref=e129]:
+      - heading "🍪 We use cookies" [level=3] [ref=e130]
+      - paragraph [ref=e131]:
+        - text: We use essential cookies to make our site work and analytics cookies to understand how you use our service. By clicking "Accept", you consent to our use of cookies. Read our
+        - link "Privacy Policy" [ref=e132] [cursor=pointer]:
+          - /url: /privacy
+        - text: and
+        - link "Terms of Service" [ref=e133] [cursor=pointer]:
+          - /url: /terms
+        - text: for more information.
+    - generic [ref=e134]:
+      - button "Decline" [ref=e135] [cursor=pointer]
+      - button "Accept Cookies" [ref=e136] [cursor=pointer]
+  - generic [ref=e141] [cursor=pointer]:
+    - button "Open Next.js Dev Tools" [ref=e142]:
+      - img [ref=e143]
+    - generic [ref=e146]:
+      - button "Open issues overlay" [ref=e147]:
+        - generic [ref=e148]:
+          - generic [ref=e149]: "1"
+          - generic [ref=e150]: "2"
+        - generic [ref=e151]:
+          - text: Issue
+          - generic [ref=e152]: s
+      - button "Collapse issues badge" [ref=e153]:
+        - img [ref=e154]
+  - alert [ref=e156]
+```

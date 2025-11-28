@@ -1,0 +1,133 @@
+# Page snapshot
+
+```yaml
+- generic [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - generic [ref=e4]:
+        - link "V Velled" [ref=e6] [cursor=pointer]:
+          - /url: /
+          - generic [ref=e8]: V
+          - generic [ref=e9]: Velled
+        - generic [ref=e12]:
+          - img [ref=e14]
+          - textbox "Search videos..." [ref=e17]
+        - button "Sign In" [active] [ref=e19] [cursor=pointer]:
+          - img [ref=e20]
+          - generic [ref=e23]: Sign In
+    - dialog [ref=e24]:
+      - generic [ref=e25]:
+        - button "Close authentication modal" [ref=e26] [cursor=pointer]:
+          - img [ref=e27]
+        - generic [ref=e30]:
+          - generic [ref=e31]:
+            - generic [ref=e33]: A
+            - heading "Welcome Back" [level=2] [ref=e34]
+            - paragraph [ref=e35]: Sign in to continue to Velled
+          - generic [ref=e36]:
+            - generic [ref=e37]:
+              - generic [ref=e38]: Email
+              - textbox "Email" [ref=e39]:
+                - /placeholder: Enter your email
+            - generic [ref=e40]:
+              - generic [ref=e41]: Password
+              - generic [ref=e42]:
+                - textbox "Password" [ref=e43]:
+                  - /placeholder: Enter your password
+                - button "Toggle password visibility" [ref=e44] [cursor=pointer]:
+                  - img [ref=e45]
+            - generic [ref=e48]:
+              - generic [ref=e49] [cursor=pointer]:
+                - checkbox "Remember me" [ref=e50]
+                - generic [ref=e51]: Remember me
+              - button "Forgot password?" [ref=e52] [cursor=pointer]
+            - button "Sign In" [ref=e53] [cursor=pointer]
+          - generic [ref=e56]: or continue with
+          - generic [ref=e58]:
+            - button "Google" [ref=e59] [cursor=pointer]:
+              - img [ref=e60]
+              - generic [ref=e65]: Google
+            - button "GitHub" [ref=e66] [cursor=pointer]:
+              - img [ref=e67]
+              - generic [ref=e69]: GitHub
+          - generic [ref=e70]:
+            - generic [ref=e71]: Don't have an account?
+            - button "Sign Up" [ref=e72] [cursor=pointer]
+    - complementary [ref=e73]:
+      - generic [ref=e74]:
+        - navigation [ref=e75]:
+          - link "Home" [ref=e76] [cursor=pointer]:
+            - /url: /
+            - img [ref=e77]
+            - generic [ref=e80]: Home
+          - link "Trending" [ref=e81] [cursor=pointer]:
+            - /url: /trending
+            - img [ref=e82]
+            - generic [ref=e85]: Trending
+          - link "New" [ref=e86] [cursor=pointer]:
+            - /url: /new
+            - img [ref=e87]
+            - generic [ref=e89]: New
+          - link "Top Rated" [ref=e90] [cursor=pointer]:
+            - /url: /top
+            - img [ref=e91]
+            - generic [ref=e93]: Top Rated
+        - button "Categories" [ref=e95] [cursor=pointer]:
+          - generic [ref=e96]: Categories
+          - img [ref=e97]
+        - generic [ref=e99]:
+          - generic [ref=e100]:
+            - link "Privacy Policy" [ref=e101] [cursor=pointer]:
+              - /url: /privacy
+            - link "Terms of Service" [ref=e102] [cursor=pointer]:
+              - /url: /terms
+            - link "Contact" [ref=e103] [cursor=pointer]:
+              - /url: mailto:legal@velled.com
+          - generic [ref=e104]: © 2025 Velled.com. All rights reserved.
+      - button "Collapse sidebar" [ref=e105] [cursor=pointer]:
+        - img [ref=e106]
+    - main [ref=e108]:
+      - generic [ref=e109]:
+        - generic [ref=e111]:
+          - button "All" [ref=e112] [cursor=pointer]
+          - button "New" [ref=e113] [cursor=pointer]
+          - button "Popular" [ref=e114] [cursor=pointer]
+          - button "HD" [ref=e115] [cursor=pointer]
+          - button "4K" [ref=e116] [cursor=pointer]
+        - generic [ref=e117]:
+          - generic [ref=e119]:
+            - heading "All Videos" [level=2] [ref=e120]
+            - paragraph [ref=e121]: 0 videos found
+          - generic [ref=e122]:
+            - img [ref=e124]
+            - heading "No videos found" [level=3] [ref=e127]
+            - paragraph [ref=e128]: Try selecting a different filter or check back later for new content
+  - generic [ref=e132]:
+    - generic [ref=e133]:
+      - heading "🍪 We use cookies" [level=3] [ref=e134]
+      - paragraph [ref=e135]:
+        - text: We use essential cookies to make our site work and analytics cookies to understand how you use our service. By clicking "Accept", you consent to our use of cookies. Read our
+        - link "Privacy Policy" [ref=e136] [cursor=pointer]:
+          - /url: /privacy
+        - text: and
+        - link "Terms of Service" [ref=e137] [cursor=pointer]:
+          - /url: /terms
+        - text: for more information.
+    - generic [ref=e138]:
+      - button "Decline" [ref=e139] [cursor=pointer]
+      - button "Accept Cookies" [ref=e140] [cursor=pointer]
+  - generic [ref=e145] [cursor=pointer]:
+    - button "Open Next.js Dev Tools" [ref=e146]:
+      - img [ref=e147]
+    - generic [ref=e150]:
+      - button "Open issues overlay" [ref=e151]:
+        - generic [ref=e152]:
+          - generic [ref=e153]: "1"
+          - generic [ref=e154]: "2"
+        - generic [ref=e155]:
+          - text: Issue
+          - generic [ref=e156]: s
+      - button "Collapse issues badge" [ref=e157]:
+        - img [ref=e158]
+  - alert [ref=e160]
+```
