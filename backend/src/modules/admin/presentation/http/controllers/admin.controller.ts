@@ -6,6 +6,7 @@
 
 import { Controller, Get, Post, Put, Delete, Body, Param, Query, UseGuards, HttpException, HttpStatus } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { JwtAuthGuard, RolesGuard } from '../../../../../shared/guards';
 import { Roles } from '../../../../../shared/decorators';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
@@ -30,6 +31,7 @@ import { ChangeUserRoleDto } from '../dto/change-user-role.dto';
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles('ADMIN')
 @ApiBearerAuth()
+@Throttle({ default: { limit: 100, ttl: 60000 } }) // SECURITY_PLAN.md line 70
 export class AdminController {
   constructor(
     private readonly queryBus: QueryBus,

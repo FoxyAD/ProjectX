@@ -6,6 +6,7 @@
 
 import { Controller, Post, Body, UseGuards, HttpException, HttpStatus } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { QueryBus } from '@nestjs/cqrs';
 import { JwtAuthGuard } from '../../../../../shared/guards';
 import { CheckDuplicateQuery } from '../../../application/queries/check-duplicate/check-duplicate.query';
@@ -18,6 +19,7 @@ class CheckDuplicateDto {
 @Controller('videos')
 @UseGuards(JwtAuthGuard)
 @ApiBearerAuth()
+@Throttle({ default: { limit: 100, ttl: 60000 } }) // SECURITY_PLAN.md line 70
 export class DuplicateController {
   constructor(private readonly queryBus: QueryBus) {}
 

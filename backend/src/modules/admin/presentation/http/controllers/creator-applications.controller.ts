@@ -15,6 +15,8 @@ import {
   HttpException,
   HttpStatus,
 } from '@nestjs/common';
+import { ApiTags, ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { JwtAuthGuard } from '@modules/user/infrastructure/auth/jwt-auth.guard';
@@ -25,9 +27,12 @@ import { UserOrmEntity } from '@modules/user/infrastructure/persistence/typeorm/
 import { ApproveCreatorApplicationDto } from '../dto/approve-creator-application.dto';
 import { RejectCreatorApplicationDto } from '../dto/reject-creator-application.dto';
 
+@ApiTags('admin')
 @Controller('admin/creator-applications')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles('ADMIN')
+@ApiBearerAuth()
+@Throttle({ default: { limit: 100, ttl: 60000 } }) // SECURITY_PLAN.md line 70
 export class CreatorApplicationsController {
   private readonly logger = new Logger(CreatorApplicationsController.name);
 
@@ -39,6 +44,8 @@ export class CreatorApplicationsController {
   ) {}
 
   @Get()
+  @ApiOperation({ summary: 'List all creator applications (Admin)' })
+  @ApiResponse({ status: 200, description: 'List of applications' })
   async listApplications() {
     this.logger.log('Fetching all creator applications');
     const applications = await this.applicationRepository.find({
@@ -71,6 +78,8 @@ export class CreatorApplicationsController {
   }
 
   @Get('pending')
+  @ApiOperation({ summary: 'List pending creator applications (Admin)' })
+  @ApiResponse({ status: 200, description: 'List of pending applications' })
   async listPendingApplications() {
     this.logger.log('Fetching pending creator applications');
     const applications = await this.applicationRepository.find({
@@ -100,6 +109,8 @@ export class CreatorApplicationsController {
   }
 
   @Post(':id/approve')
+  @ApiOperation({ summary: 'Approve creator application (Admin)' })
+  @ApiResponse({ status: 200, description: 'Application approved' })
   async approveApplication(
     @Param('id') id: string,
     @Body() body: ApproveCreatorApplicationDto,
@@ -143,6 +154,8 @@ export class CreatorApplicationsController {
   }
 
   @Post(':id/reject')
+  @ApiOperation({ summary: 'Reject creator application (Admin)' })
+  @ApiResponse({ status: 200, description: 'Application rejected' })
   async rejectApplication(
     @Param('id') id: string,
     @Body() body: RejectCreatorApplicationDto,
