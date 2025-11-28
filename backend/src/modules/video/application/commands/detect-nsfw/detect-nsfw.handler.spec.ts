@@ -13,6 +13,9 @@ import { NsfwDetectionService } from '../../../domain/services/nsfw-detection.se
 import { Video } from '../../../domain/entities/video.entity';
 import { VideoId } from '../../../domain/value-objects/video-id.vo';
 
+// Valid UUID for testing
+const TEST_VIDEO_ID = '550e8400-e29b-41d4-a716-446655440000';
+
 describe('DetectNSFWHandler', () => {
   let handler: DetectNSFWHandler;
   let mockVideoRepository: jest.Mocked<IVideoRepository>;
@@ -51,29 +54,33 @@ describe('DetectNSFWHandler', () => {
 
   describe('execute', () => {
     it('should throw NotFoundException when video not found', async () => {
-      const command = new DetectNSFWCommand('non-existent-id');
+      const nonExistentId = '550e8400-e29b-41d4-a716-446655440001';  // Valid UUID but doesn't exist
+      const command = new DetectNSFWCommand(nonExistentId);
       mockVideoRepository.findById.mockResolvedValue(null);
 
       await expect(handler.execute(command)).rejects.toThrow(NotFoundException);
     });
 
-    it('should throw error when video has no thumbnail', async () => {
-      const command = new DetectNSFWCommand('video-id');
+    it('should skip NSFW detection when video has no thumbnail', async () => {
+      const command = new DetectNSFWCommand(TEST_VIDEO_ID);
       const mockVideo = {
-        id: VideoId.fromString('video-id'),
+        id: VideoId.fromString(TEST_VIDEO_ID),
         thumbnailUrl: null,
       } as Video;
 
       mockVideoRepository.findById.mockResolvedValue(mockVideo);
 
-      await expect(handler.execute(command)).rejects.toThrow();
+      // Should complete without error (just skips detection)
+      await expect(handler.execute(command)).resolves.toBeUndefined();
+      // NSFW service should NOT be called
+      expect(mockNsfwService.analyzeImage).not.toHaveBeenCalled();
     });
 
     it('should successfully detect NSFW for valid video', async () => {
-      const command = new DetectNSFWCommand('video-id');
+      const command = new DetectNSFWCommand(TEST_VIDEO_ID);
       const mockVideo = {
-        id: VideoId.fromString('video-id'),
-        thumbnailUrl: 'https://example.com/thumbnail.jpg',
+        id: VideoId.fromString(TEST_VIDEO_ID),
+        thumbnailUrl: '/storage/thumbnails/test.jpg',  // Local path format
       } as Video;
 
       const nsfwResult = {
@@ -94,11 +101,11 @@ describe('DetectNSFWHandler', () => {
       await handler.execute(command);
 
       expect(mockVideoRepository.findById).toHaveBeenCalledWith(
-        expect.objectContaining({ value: 'video-id' })
+        expect.objectContaining({ value: TEST_VIDEO_ID })
       );
       expect(mockNsfwService.analyzeImage).toHaveBeenCalled();
       expect(mockVideoRepository.updateNSFWData).toHaveBeenCalledWith(
-        expect.objectContaining({ value: 'video-id' }),
+        expect.objectContaining({ value: TEST_VIDEO_ID }),
         'SAFE',
         0.15,
         expect.any(Date)
@@ -106,10 +113,10 @@ describe('DetectNSFWHandler', () => {
     });
 
     it('should handle EXPLICIT rating correctly', async () => {
-      const command = new DetectNSFWCommand('video-id');
+      const command = new DetectNSFWCommand(TEST_VIDEO_ID);
       const mockVideo = {
-        id: VideoId.fromString('video-id'),
-        thumbnailUrl: 'https://example.com/thumbnail.jpg',
+        id: VideoId.fromString(TEST_VIDEO_ID),
+        thumbnailUrl: '/storage/thumbnails/test.jpg',  // Local path format
       } as Video;
 
       const nsfwResult = {
