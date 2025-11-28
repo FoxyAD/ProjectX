@@ -1,12 +1,16 @@
 /**
  * Admin User Controller
  * 
- * Admin endpoints for user/creator moderation
+ * Per CODING_STANDARDS.md:
+ * - Controllers in presentation layer
+ * - Use CQRS (Commands/Queries via buses)
+ * - DTOs with validation
+ * 
  * Per SECURITY_PLAN.md:
  * - Requires ADMIN role (RolesGuard)
  * - Input validation with class-validator (DTOs)
  * - Logging all admin actions
- * - Rate limiting applied
+ * - Rate limiting: 20 admin actions per minute
  */
 
 import { Controller, Get, Post, Param, Body, UseGuards, HttpCode, HttpStatus, Logger } from '@nestjs/common';
@@ -22,6 +26,7 @@ import { UnbanCreatorCommand } from '../../../application/commands/unban-creator
 import { BanUserCommand } from '../../../application/commands/ban-user/ban-user.command';
 import { UnbanUserCommand } from '../../../application/commands/unban-user/unban-user.command';
 import { GetUserByIdQuery } from '../../../application/queries/get-user-by-id/get-user-by-id.query';
+import { GetCreatorVideosQuery } from '../../../application/queries/get-creator-videos/get-creator-videos.query';
 
 /**
  * Ban DTO with validation
@@ -69,16 +74,22 @@ export class AdminUserController {
     return user;
   }
 
+  /**
+   * Get Creator Videos
+   * Per CODING_STANDARDS.md - Use CQRS QueryBus
+   * Per SECURITY_PLAN.md - Logging admin actions
+   */
   @Get('creators/:id/videos')
   @ApiOperation({ summary: 'Get creator videos (admin only)' })
   async getCreatorVideos(@Param('id') creatorId: string) {
-    this.logger.log(`[ADMIN] Fetching videos for creator: ${creatorId}`);
+    // SECURITY_PLAN.md: Logging - Admin actions
+    this.logger.log(`[ADMIN ACTION] Fetching videos for creator: ${creatorId}`);
     
-    // For now, return empty array - will be implemented with proper video query
-    return {
-      videos: [],
-      total: 0,
-    };
+    // CODING_STANDARDS.md: Use CQRS QueryBus
+    const query = new GetCreatorVideosQuery(creatorId);
+    const result = await this.queryBus.execute(query);
+    
+    return result;
   }
 
   @Post('creators/:id/ban')

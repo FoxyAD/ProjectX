@@ -96,9 +96,10 @@ export function CreatorDetailView({ creatorId, onBack }: CreatorDetailViewProps)
   });
 
   // Delete video mutation
+  // Uses /videos/:id endpoint (not /admin/videos) per backend API
   const deleteVideoMutation = useMutation({
     mutationFn: async (videoId: string) => {
-      await api.delete(`/admin/videos/${videoId}`);
+      await api.delete(`/videos/${videoId}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'creator', creatorId, 'videos'] });

@@ -22,6 +22,7 @@ import { WatchHistoryOrmEntity } from './infrastructure/persistence/typeorm/enti
 import { FavoriteOrmEntity } from './infrastructure/persistence/typeorm/entities/favorite.orm-entity';
 import { SubscriptionOrmEntity } from './infrastructure/persistence/typeorm/entities/subscription.orm-entity';
 import { CreatorApplicationOrmEntity } from './infrastructure/persistence/typeorm/entities/creator-application.orm-entity';
+import { VideoOrmEntity } from '../video/infrastructure/persistence/typeorm/entities/video.orm-entity';
 import { UserRepository } from './infrastructure/persistence/typeorm/repositories/user.repository';
 import { WatchHistoryRepository } from './infrastructure/persistence/typeorm/repositories/watch-history.repository';
 import { FavoriteRepository } from './infrastructure/persistence/typeorm/repositories/favorite.repository';
@@ -64,6 +65,7 @@ import { GetSubscribersCountHandler } from './application/queries/get-subscriber
 import { GetMyVideosHandler } from './application/queries/get-my-videos/get-my-videos.handler';
 import { GetCreatorAnalyticsHandler } from './application/queries/get-creator-analytics/get-creator-analytics.handler';
 import { GetMyVideosCommentsHandler } from './application/queries/get-my-videos-comments/get-my-videos-comments.handler';
+import { GetCreatorVideosHandler } from './application/queries/get-creator-videos/get-creator-videos.handler';
 import { ApplyCreatorHandler } from './application/commands/apply-creator/apply-creator.handler';
 import { BanCreatorHandler } from './application/commands/ban-creator/ban-creator.handler';
 import { UnbanCreatorHandler } from './application/commands/unban-creator/unban-creator.handler';
@@ -97,6 +99,7 @@ const QueryHandlers = [
   GetMyVideosHandler,
   GetCreatorAnalyticsHandler,
   GetMyVideosCommentsHandler,
+  GetCreatorVideosHandler,  // Admin query for creator videos
 ];
 const EventHandlers: never[] = []; // No event handlers yet
 
@@ -104,7 +107,7 @@ const EventHandlers: never[] = []; // No event handlers yet
   imports: [
     CqrsModule,
     PassportModule,
-    TypeOrmModule.forFeature([UserOrmEntity, WatchHistoryOrmEntity, FavoriteOrmEntity, SubscriptionOrmEntity, CreatorApplicationOrmEntity]),
+    TypeOrmModule.forFeature([UserOrmEntity, WatchHistoryOrmEntity, FavoriteOrmEntity, SubscriptionOrmEntity, CreatorApplicationOrmEntity, VideoOrmEntity]),
     JwtModule.registerAsync({
       imports: [ConfigModule],
       useFactory: (configService: ConfigService) => ({
