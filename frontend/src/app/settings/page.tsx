@@ -62,8 +62,8 @@ export default function SettingsPage() {
   // Load profile data into state when it arrives
   useEffect(() => {
     if (profile) {
-      setUsername(profile.email?.split('@')[0] || '');
-      setDisplayName(profile.displayName || profile.email?.split('@')[0] || '');
+      setUsername(profile.username || '');
+      setDisplayName(profile.displayName || '');
       setAvatarPreview(profile.avatar || null);
     }
   }, [profile]);
@@ -129,8 +129,7 @@ export default function SettingsPage() {
     try {
       await api.put('/users/me', {
         displayName,
-        // Note: Backend currently supports: displayName, bio, location, website, avatar
-        // TODO: Add support for other settings when backend is ready
+        username,
       });
       
       setSuccessToastVisible(true);
@@ -233,7 +232,7 @@ export default function SettingsPage() {
               </div>
               <input
                 type="email"
-                value="john@example.com"
+                value={profile?.email || ''}
                 disabled
                 className="w-[200px] h-10 px-3 bg-[var(--bg-secondary)] border border-[var(--bg-hover)] rounded-lg text-sm opacity-50"
               />

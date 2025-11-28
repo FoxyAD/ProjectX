@@ -24,6 +24,9 @@ export class UpdateProfileHandler implements ICommandHandler<UpdateProfileComman
     }
 
     // Update only provided fields
+    if (command.data.username !== undefined) {
+      user.username = command.data.username;
+    }
     if (command.data.displayName !== undefined) {
       user.displayName = command.data.displayName;
     }

@@ -2,6 +2,12 @@ import { IsString, IsOptional, MaxLength } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
 export class UpdateProfileDto {
+  @ApiPropertyOptional({ description: 'Username' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(50)
+  username?: string;
+
   @ApiPropertyOptional({ description: 'Display name' })
   @IsOptional()
   @IsString()
