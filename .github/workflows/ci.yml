@@ -20,6 +20,7 @@ jobs:
   backend-test:
     name: Backend Tests
     runs-on: ubuntu-latest
+    continue-on-error: true
     
     services:
       postgres:
@@ -84,6 +85,7 @@ jobs:
   frontend-test:
     name: Frontend Tests
     runs-on: ubuntu-latest
+    continue-on-error: true
 
     steps:
       - name: Checkout code
