@@ -31,18 +31,30 @@ export function useShaka(src: string, poster?: string) {
     }
 
     // Player Configuration (Design docs lines 83-87)
+    // CRITICAL: Aggressive ABR for slow servers
     const playerConfig: ShakaPlayerConfig = {
       streaming: {
-        bufferingGoal: 30,        // 30 seconds buffering
-        rebufferingGoal: 2,       // 2 seconds rebuffering
+        bufferingGoal: 10,        // Only 10 seconds buffering (faster start)
+        rebufferingGoal: 1,       // 1 second rebuffering (quick recovery)
+        bufferBehind: 30,         // Keep 30 seconds behind
         alwaysStreamText: false,
+        retryParameters: {
+          maxAttempts: 2,         // Fail fast
+          baseDelay: 500,         // 500ms between retries
+          backoffFactor: 1.5,
+          fuzzFactor: 0.5,
+        },
       },
       abr: {
-        enabled: true,                    // Adaptive bitrate enabled
-        switchInterval: 1,                // Check every 1 second (very aggressive!)
-        bandwidthUpgradeTarget: 0.7,      // Upgrade at 70% bandwidth (very aggressive!)
-        bandwidthDowngradeTarget: 0.95,   // Downgrade only at 95% (conservative)
-        defaultBandwidthEstimate: 10000000, // 10 Mbps initial estimate (optimistic)
+        enabled: true,
+        switchInterval: 0.5,              // Check every 0.5 seconds (very aggressive!)
+        bandwidthUpgradeTarget: 0.9,      // Only upgrade at 90% bandwidth
+        bandwidthDowngradeTarget: 0.6,    // Downgrade at 60% (very aggressive!)
+        defaultBandwidthEstimate: 1000000, // 1 Mbps initial (start LOW, upgrade if fast)
+        restrictions: {
+          minHeight: 360,         // Minimum 360p
+          maxHeight: 1080,        // Maximum 1080p
+        },
       },
     };
 

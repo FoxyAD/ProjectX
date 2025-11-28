@@ -15,7 +15,14 @@ export interface ShakaPlayerConfig {
   streaming: {
     bufferingGoal: number;
     rebufferingGoal: number;
+    bufferBehind?: number;
     alwaysStreamText: boolean;
+    retryParameters?: {
+      maxAttempts: number;
+      baseDelay: number;
+      backoffFactor: number;
+      fuzzFactor: number;
+    };
   };
   abr: {
     enabled: boolean;
@@ -23,6 +30,12 @@ export interface ShakaPlayerConfig {
     bandwidthUpgradeTarget?: number;
     bandwidthDowngradeTarget?: number;
     defaultBandwidthEstimate?: number;
+    restrictions?: {
+      minHeight?: number;
+      maxHeight?: number;
+      minWidth?: number;
+      maxWidth?: number;
+    };
   };
 }
 
