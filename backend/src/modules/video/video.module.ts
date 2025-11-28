@@ -20,6 +20,8 @@ import { CategoryModule } from '../category/category.module';
 import { VideoOrmEntity } from './infrastructure/persistence/typeorm/entities/video.orm-entity';
 import { VideoLikeOrmEntity } from './infrastructure/persistence/typeorm/entities/video-like.orm-entity';
 import { VideoCategoryOrmEntity } from './infrastructure/persistence/typeorm/entities/video-category.orm-entity';
+import { CommentEntity } from '../comment/infrastructure/persistence/typeorm/comment.orm-entity';
+import { FavoriteOrmEntity } from '../user/infrastructure/persistence/typeorm/entities/favorite.orm-entity';
 import { VideoRepository } from './infrastructure/persistence/typeorm/repositories/video.repository';
 import { VideoMapper } from './infrastructure/persistence/typeorm/mappers/video.mapper';
 
@@ -78,7 +80,7 @@ const EventHandlers: never[] = []; // No event handlers yet
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([VideoOrmEntity, VideoLikeOrmEntity, VideoCategoryOrmEntity]),
+    TypeOrmModule.forFeature([VideoOrmEntity, VideoLikeOrmEntity, VideoCategoryOrmEntity, CommentEntity, FavoriteOrmEntity]),
     CqrsModule,
     StorageModule,
     CategoryModule,
