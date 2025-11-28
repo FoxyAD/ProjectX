@@ -94,8 +94,8 @@ const nextConfig = {
     ];
   },
   
-  // Output configuration
-  output: 'standalone',
+  // Output configuration - removed 'standalone' to fix 404 prerender issue
+  // output: 'standalone',
   
   // TypeScript configuration
   typescript: {

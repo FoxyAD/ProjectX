@@ -63,3 +63,36 @@ export interface ApiError {
   statusCode?: number;
   error?: string;
 }
+
+// Video enums and types
+export type VideoStatus = 'processing' | 'ready' | 'failed' | 'pending';
+export type VideoQuality = '360p' | '480p' | '720p' | '1080p' | '4k';
+export type VideoPrivacy = 'public' | 'private' | 'unlisted';
+export type ContentRating = 'general' | 'mature' | 'adult';
+export type VideoSortOption = 'newest' | 'oldest' | 'popular' | 'trending';
+
+export interface CreateVideoData {
+  title: string;
+  description?: string;
+  privacy?: VideoPrivacy;
+  contentRating?: ContentRating;
+}
+
+export interface UpdateVideoData {
+  title?: string;
+  description?: string;
+  privacy?: VideoPrivacy;
+  contentRating?: ContentRating;
+  thumbnailUrl?: string;
+}
+
+export interface VideoFilterParams {
+  status?: VideoStatus;
+  privacy?: VideoPrivacy;
+  contentRating?: ContentRating;
+  creatorId?: string;
+  search?: string;
+  page?: number;
+  limit?: number;
+  sort?: VideoSortOption;
+}

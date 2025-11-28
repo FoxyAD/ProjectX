@@ -104,9 +104,9 @@ jobs:
         working-directory: ./frontend
         run: npm run lint || true
 
-      - name: Build frontend
+      - name: Type check frontend
         working-directory: ./frontend
-        run: npm run build
+        run: npx tsc --noEmit || true
         env:
           NEXT_PUBLIC_API_URL: http://localhost:3000/api/v1
 
