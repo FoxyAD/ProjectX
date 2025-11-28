@@ -83,7 +83,7 @@ export class SearchVideosHandler implements IQueryHandler<SearchVideosQuery> {
       thumbnailUrl: ormEntity.thumbnailUrl,
       viewsCount: ormEntity.viewsCount,
       uploadedBy: ormEntity.uploadedBy,
-      creator: ormEntity.user?.email?.split('@')[0] || 'Unknown', // Email username part from user relation
+      creator: ormEntity.user?.displayName || ormEntity.user?.username || 'Unknown', // Use displayName or username
       createdAt: ormEntity.createdAt,
       categories: [], // Will be populated by repository if needed
       tags: [], // Will be populated by repository if needed

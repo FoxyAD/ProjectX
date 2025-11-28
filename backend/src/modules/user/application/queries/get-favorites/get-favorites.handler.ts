@@ -50,7 +50,7 @@ export class GetFavoritesHandler implements IQueryHandler<GetFavoritesQuery> {
             viewsCount: video.viewsCount || 0,
             status: video.status,
             hlsUrl: video.hlsUrl,
-            creator: video.creatorEmail?.split('@')[0] || 'Unknown',
+            creator: video.creatorDisplayName || video.creatorUsername || 'Unknown',
             createdAt: video.createdAt || favorite.createdAt,
           };
         }),

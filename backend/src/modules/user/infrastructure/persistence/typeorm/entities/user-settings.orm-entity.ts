@@ -33,12 +33,6 @@ export class UserSettingsOrmEntity {
   @Column({ type: 'varchar', length: 10, default: '1' })
   playbackSpeed: string; // '0.25' | '0.5' | '0.75' | '1' | '1.25' | '1.5' | '1.75' | '2'
 
-  @Column({ type: 'boolean', default: false })
-  alwaysShowSubtitles: boolean;
-
-  @Column({ type: 'boolean', default: false })
-  defaultTheaterMode: boolean;
-
   // Notification Settings
   @Column({ type: 'boolean', default: true })
   emailNotifications: boolean;

@@ -28,6 +28,8 @@ export interface FavoriteWithVideo {
     createdAt: Date;
     uploadedBy: string;
     creatorEmail?: string;
+    creatorDisplayName?: string;
+    creatorUsername?: string;
   } | null;
 }
 

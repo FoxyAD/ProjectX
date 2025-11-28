@@ -29,6 +29,8 @@ export interface HistoryWithVideo {
     createdAt: Date;
     uploadedBy: string;
     creatorEmail?: string;
+    creatorDisplayName?: string;
+    creatorUsername?: string;
   } | null;
 }
 

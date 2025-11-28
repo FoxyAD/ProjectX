@@ -27,8 +27,6 @@ interface UserSettings {
   autoplay: boolean;
   defaultQuality: string;
   playbackSpeed: string;
-  alwaysShowSubtitles: boolean;
-  defaultTheaterMode: boolean;
   emailNotifications: boolean;
   notifyNewUploads: boolean;
   notifyComments: boolean;

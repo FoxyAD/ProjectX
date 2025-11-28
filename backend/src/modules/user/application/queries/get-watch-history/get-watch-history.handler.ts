@@ -48,7 +48,7 @@ export class GetWatchHistoryHandler implements IQueryHandler<GetWatchHistoryQuer
             viewsCount: video.viewsCount || 0,
             status: video.status,
             hlsUrl: video.hlsUrl,
-            creator: video.creatorEmail?.split('@')[0] || 'Unknown',
+            creator: video.creatorDisplayName || video.creatorUsername || 'Unknown',
             createdAt: video.createdAt,
             progress: history.progress,
             watchedAt: history.watchedAt,

@@ -8,8 +8,6 @@ export interface UserSettingsData {
   autoplay?: boolean;
   defaultQuality?: string;
   playbackSpeed?: string;
-  alwaysShowSubtitles?: boolean;
-  defaultTheaterMode?: boolean;
   // Notifications
   emailNotifications?: boolean;
   notifyNewUploads?: boolean;

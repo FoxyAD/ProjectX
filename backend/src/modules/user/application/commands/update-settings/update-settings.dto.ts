@@ -42,16 +42,6 @@ export class UpdateSettingsDto {
   @IsIn(['0.25', '0.5', '0.75', '1', '1.25', '1.5', '1.75', '2'])
   playbackSpeed?: string;
 
-  @ApiPropertyOptional({ description: 'Always show subtitles' })
-  @IsOptional()
-  @IsBoolean()
-  alwaysShowSubtitles?: boolean;
-
-  @ApiPropertyOptional({ description: 'Default to theater mode' })
-  @IsOptional()
-  @IsBoolean()
-  defaultTheaterMode?: boolean;
-
   // Notification Settings
   @ApiPropertyOptional({ description: 'Email notifications enabled' })
   @IsOptional()

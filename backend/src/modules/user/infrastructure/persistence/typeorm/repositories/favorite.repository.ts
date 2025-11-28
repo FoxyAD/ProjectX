@@ -133,6 +133,8 @@ export class FavoriteRepository implements IFavoriteRepository {
       .addSelect('v."createdAt"', 'v_createdAt')
       .addSelect('v."uploadedBy"', 'v_uploadedBy')
       .addSelect('u.email', 'u_email')
+      .addSelect('u.display_name', 'u_displayName')
+      .addSelect('u.username', 'u_username')
       .leftJoin('videos', 'v', 'f.video_id = v.id')
       .leftJoin('users', 'u', 'v."uploadedBy" = u.id')
       .where('f.user_id = :userId', { userId })
@@ -160,6 +162,8 @@ export class FavoriteRepository implements IFavoriteRepository {
             createdAt: row.v_createdAt,
             uploadedBy: row.v_uploadedBy,
             creatorEmail: row.u_email,
+            creatorDisplayName: row.u_displayName,
+            creatorUsername: row.u_username,
           }
         : null,
     }));

@@ -39,8 +39,6 @@ export class UpdateSettingsHandler implements ICommandHandler<UpdateSettingsComm
     if (data.autoplay !== undefined) settings.autoplay = data.autoplay;
     if (data.defaultQuality !== undefined) settings.defaultQuality = data.defaultQuality;
     if (data.playbackSpeed !== undefined) settings.playbackSpeed = data.playbackSpeed;
-    if (data.alwaysShowSubtitles !== undefined) settings.alwaysShowSubtitles = data.alwaysShowSubtitles;
-    if (data.defaultTheaterMode !== undefined) settings.defaultTheaterMode = data.defaultTheaterMode;
 
     // Notifications
     if (data.emailNotifications !== undefined) settings.emailNotifications = data.emailNotifications;

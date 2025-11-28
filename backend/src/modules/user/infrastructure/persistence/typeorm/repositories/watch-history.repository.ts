@@ -131,6 +131,8 @@ export class WatchHistoryRepository implements IWatchHistoryRepository {
       .addSelect('v."createdAt"', 'v_createdAt')
       .addSelect('v."uploadedBy"', 'v_uploadedBy')
       .addSelect('u.email', 'u_email')
+      .addSelect('u.display_name', 'u_displayName')
+      .addSelect('u.username', 'u_username')
       .leftJoin('videos', 'v', 'h.video_id = v.id')
       .leftJoin('users', 'u', 'v."uploadedBy" = u.id')
       .where('h.user_id = :userId', { userId })
@@ -159,6 +161,8 @@ export class WatchHistoryRepository implements IWatchHistoryRepository {
             createdAt: row.v_createdAt,
             uploadedBy: row.v_uploadedBy,
             creatorEmail: row.u_email,
+            creatorDisplayName: row.u_displayName,
+            creatorUsername: row.u_username,
           }
         : null,
     }));

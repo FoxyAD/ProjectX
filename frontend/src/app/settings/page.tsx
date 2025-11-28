@@ -41,8 +41,6 @@ export default function SettingsPage() {
   const [autoplay, setAutoplay] = useState(true);
   const [defaultQuality, setDefaultQuality] = useState('auto');
   const [playbackSpeed, setPlaybackSpeed] = useState('1');
-  const [subtitles, setSubtitles] = useState(false);
-  const [theaterMode, setTheaterMode] = useState(false);
   const [emailNotifs, setEmailNotifs] = useState(true);
   const [newUploads, setNewUploads] = useState(true);
   const [comments, setComments] = useState(true);
@@ -90,8 +88,6 @@ export default function SettingsPage() {
       setAutoplay(settings.autoplay ?? true);
       setDefaultQuality(settings.defaultQuality || 'auto');
       setPlaybackSpeed(settings.playbackSpeed || '1');
-      setSubtitles(settings.alwaysShowSubtitles ?? false);
-      setTheaterMode(settings.defaultTheaterMode ?? false);
       // Notifications
       setEmailNotifs(settings.emailNotifications ?? true);
       setNewUploads(settings.notifyNewUploads ?? true);
@@ -177,8 +173,6 @@ export default function SettingsPage() {
         autoplay,
         defaultQuality,
         playbackSpeed,
-        alwaysShowSubtitles: subtitles,
-        defaultTheaterMode: theaterMode,
         // Notifications
         emailNotifications: emailNotifs,
         notifyNewUploads: newUploads,
@@ -432,24 +426,6 @@ export default function SettingsPage() {
                 <option value="1.75">1.75x</option>
                 <option value="2">2x</option>
               </select>
-            </div>
-            <div className="flex justify-between items-start gap-6 py-5">
-              <div className="flex-1">
-                <div className="text-base font-semibold mb-1">Always show subtitles</div>
-                <div className="text-sm text-[var(--text-secondary)]">
-                  Display subtitles automatically when available
-                </div>
-              </div>
-              <Toggle checked={subtitles} onChange={() => setSubtitles(!subtitles)} />
-            </div>
-            <div className="flex justify-between items-start gap-6 py-5">
-              <div className="flex-1">
-                <div className="text-base font-semibold mb-1">Default to theater mode</div>
-                <div className="text-sm text-[var(--text-secondary)]">
-                  Start videos in theater mode by default
-                </div>
-              </div>
-              <Toggle checked={theaterMode} onChange={() => setTheaterMode(!theaterMode)} />
             </div>
           </div>
         </div>
