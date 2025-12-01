@@ -63,6 +63,7 @@ import { UploadController } from './presentation/http/controllers/upload.control
 import { VIDEO_REPOSITORY } from './domain/repositories/video.repository.interface';
 
 import { DeleteVideoHandler } from './application/commands/delete-video/delete-video.handler';
+import { IncrementViewsHandler } from './application/commands/increment-views/increment-views.handler';
 
 const CommandHandlers = [
   CreateVideoHandler,
@@ -74,6 +75,7 @@ const CommandHandlers = [
   RemoveLikeHandler,
   DeleteVideoHandler,
   AttachCategoriesHandler,
+  IncrementViewsHandler,
 ];
 const QueryHandlers = [GetVideoByIdHandler, SearchVideosHandler, CheckDuplicateHandler, GetRelatedVideosHandler];
 const EventHandlers: never[] = []; // No event handlers yet

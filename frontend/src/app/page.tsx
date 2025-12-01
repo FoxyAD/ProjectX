@@ -27,7 +27,7 @@ import { useQuery } from '@tanstack/react-query';
 import { VideoCard } from '@/components/VideoCard';
 import { VideoGridSkeleton } from '@/components/ui/Skeleton';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { Video as VideoIcon } from 'lucide-react';
+import { Video as VideoIcon, Sparkles, TrendingUp, Monitor, Tv } from 'lucide-react';
 import api from '@/lib/api';
 import type { Video } from '@/types/video';
 
@@ -75,26 +75,36 @@ export default function HomePage() {
     },
   });
 
-  const filters = ['All', 'New', 'Popular', 'HD', '4K'];
+  const filters = [
+    { label: 'All', icon: null },
+    { label: 'New', icon: Sparkles },
+    { label: 'Popular', icon: TrendingUp },
+    { label: 'HD', icon: Monitor },
+    { label: '4K', icon: Tv },
+  ];
 
   return (
     <div className="px-6 py-6">
       {/* Quick Filters */}
       <div className="mb-6 overflow-x-auto pb-2">
         <div className="flex gap-2">
-          {filters.map((filter) => (
-            <button
-              key={filter}
-              onClick={() => setActiveFilter(filter)}
-              className={`px-5 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all ${
-                activeFilter === filter
-                  ? 'bg-[var(--accent-primary)] text-black border border-[var(--accent-primary)]'
-                  : 'bg-[var(--bg-secondary)] text-[var(--text-primary)] border border-transparent hover:bg-[var(--bg-hover)]'
-              }`}
-            >
-              {filter}
-            </button>
-          ))}
+          {filters.map((filter) => {
+            const Icon = filter.icon;
+            return (
+              <button
+                key={filter.label}
+                onClick={() => setActiveFilter(filter.label)}
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-all ${
+                  activeFilter === filter.label
+                    ? 'bg-[var(--accent-primary)] text-black'
+                    : 'bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
+                }`}
+              >
+                {Icon && <Icon className="w-4 h-4" />}
+                {filter.label}
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -123,7 +133,6 @@ export default function HomePage() {
               <VideoCard 
                 key={video.id} 
                 {...video} 
-                creator={video.creator?.username}
               />
             ))}
           </div>

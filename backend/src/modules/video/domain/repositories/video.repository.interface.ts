@@ -114,4 +114,9 @@ export interface IVideoRepository {
     outroStart: number | null,
     detectedAt: Date,
   ): Promise<void>;
+
+  /**
+   * Increment view count for a video
+   */
+  incrementViews(id: VideoId): Promise<void>;
 }

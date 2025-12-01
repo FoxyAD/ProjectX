@@ -1,11 +1,11 @@
-import { BarChart3, Video, Users, FolderTree, Tag, MessageSquare, Download, Activity, Settings, Bot, Copy, UserCheck } from 'lucide-react';
+import { BarChart3, Video, Users, FolderTree, Tag, MessageSquare, Download, Activity, Settings, Bot, Copy, UserCheck, Clapperboard } from 'lucide-react';
 import { SidebarSection } from './SidebarSection';
 
 const adminItems = [
   { icon: BarChart3, label: 'Dashboard', href: '/admin' },
   { icon: Video, label: 'Videos', href: '/admin/videos' },
   { icon: Users, label: 'Users', href: '/admin/users' },
-  { icon: Video, label: 'Creators', href: '/admin/creators' },
+  { icon: Clapperboard, label: 'Creators', href: '/admin/creators' },
   { icon: UserCheck, label: 'Creator Applications', href: '/admin/creator-applications' },
   { icon: FolderTree, label: 'Categories', href: '/admin/categories' },
   { icon: Tag, label: 'Tags', href: '/admin/tags' },

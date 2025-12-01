@@ -42,17 +42,13 @@ export class RetryGrabJobHandler implements ICommandHandler<RetryGrabJobCommand>
         throw new ForbiddenException('You do not have permission to retry this job');
       }
 
-      // 3. Check if can retry
-      if (!grabJob.canRetry()) {
-        throw new BadRequestException(
-          `Cannot retry job: ${grabJob.status.value === 'failed' 
-            ? `max attempts (${grabJob.maxAttempts}) reached` 
-            : 'job is not in failed state'}`
-        );
+      // 3. Check if job is in failed state
+      if (!grabJob.status.isFailed()) {
+        throw new BadRequestException('Can only retry failed jobs');
       }
 
-      // 4. Retry the job (updates status to pending)
-      grabJob.retry();
+      // 4. Force retry the job (resets attempts counter for manual retry)
+      grabJob.forceRetry();
       await this.grabJobRepository.save(grabJob);
 
       // 5. Add job back to queue for processing

@@ -45,7 +45,6 @@ export default function NewPage() {
             <VideoCard
               key={video.id}
               {...video}
-              creator={video.creator?.username}
             />
           ))}
         </div>

@@ -61,7 +61,8 @@ export class RunAutoGrabberHandler implements ICommandHandler<RunAutoGrabberComm
 
       // 3. Filter out duplicates and create grab jobs
       let newVideosCount = 0;
-      const SYSTEM_USER_ID = 'auto-grabber'; // System user for auto-grabbed videos
+      // Use a fixed system UUID for auto-grabbed videos (this is a valid UUID v4)
+      const SYSTEM_USER_ID = '00000000-0000-0000-0000-000000000000';
 
       for (const video of crawledVideos) {
         try {

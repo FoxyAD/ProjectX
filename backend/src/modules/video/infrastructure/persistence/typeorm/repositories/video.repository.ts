@@ -334,4 +334,16 @@ export class VideoRepository implements IVideoRepository {
 
     return { videos, total };
   }
+
+  /**
+   * Increment view count for a video
+   */
+  async incrementViews(id: VideoId): Promise<void> {
+    await this.ormRepository
+      .createQueryBuilder()
+      .update(VideoOrmEntity)
+      .set({ viewsCount: () => '"viewsCount" + 1' })
+      .where('id = :id', { id: id.value })
+      .execute();
+  }
 }

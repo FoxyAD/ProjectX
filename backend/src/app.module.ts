@@ -25,6 +25,7 @@ import { AdminModule } from './modules/admin/admin.module';
 import { CommentModule } from './modules/comment/comment.module';
 import { ModeratorModule } from './modules/moderator/moderator.module';
 import { NotificationModule } from './modules/notification/notification.module';
+import { HealthController } from './health.controller';
 
 @Module({
   imports: [
@@ -54,8 +55,10 @@ import { NotificationModule } from './modules/notification/notification.module';
           __dirname + '/**/*.orm-entity{.ts,.js}',
           __dirname + '/**/*.schema{.ts,.js}',
         ],
-        migrations: [__dirname + '/infrastructure/database/migrations/*{.ts,.js}'],
-        synchronize: configService.get('DB_SYNCHRONIZE') === 'true',
+        // Migrations are run separately, not auto-loaded
+        migrationsRun: false,
+        // In production test, use synchronize to create tables
+        synchronize: process.env.NODE_ENV !== 'production' || configService.get('DB_SYNCHRONIZE') === 'true',
         logging: configService.get('DB_LOGGING') === 'true',
       }),
       inject: [ConfigService],
@@ -88,6 +91,7 @@ import { NotificationModule } from './modules/notification/notification.module';
     StorageModule,
     NotificationModule,
   ],
+  controllers: [HealthController],
   providers: [
     // Global ThrottlerGuard for rate limiting (100 req/min per IP)
     {

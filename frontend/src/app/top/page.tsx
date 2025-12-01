@@ -46,7 +46,6 @@ export default function TopPage() {
             <VideoCard
               key={video.id}
               {...video}
-              creator={video.creator?.username}
             />
           ))}
         </div>

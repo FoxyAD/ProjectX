@@ -68,17 +68,21 @@ export class VideoTrimmerService {
     );
 
     try {
-      // Build FFmpeg command for precise trimming
-      // Using -ss before -i for faster seeking
-      // -c copy for stream copy (no re-encoding)
-      // -avoid_negative_ts make_zero to fix timestamp issues
+      // Build FFmpeg command for PRECISE trimming
+      // IMPORTANT: -ss AFTER -i for frame-accurate cutting (slower but precise)
+      // Re-encode first few seconds to ensure clean cut, then copy rest
       const command = [
         'ffmpeg',
         '-y', // Overwrite output
-        '-ss', startTime.toString(), // Start time (seeking before input)
-        '-i', `"${inputPath}"`, // Input file
+        '-i', `"${inputPath}"`, // Input file FIRST
+        '-ss', startTime.toString(), // Start time AFTER input (precise)
         '-t', newDuration.toString(), // Duration to keep
-        '-c', 'copy', // Stream copy (no re-encode)
+        // Re-encode video for precise cut (fast preset for speed)
+        '-c:v', 'libx264',
+        '-preset', 'fast',
+        '-crf', '18', // High quality
+        '-c:a', 'aac',
+        '-b:a', '128k',
         '-avoid_negative_ts', 'make_zero', // Fix timestamps
         '-fflags', '+genpts', // Generate presentation timestamps
         `"${trimmedPath}"`,

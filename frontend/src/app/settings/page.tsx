@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect, useRef } from 'react';
-import { AlertTriangle, Check, X, Upload, User } from 'lucide-react';
+import { AlertTriangle, Check, X, Upload, User, Trash2 } from 'lucide-react';
 import { useAuthStore } from '@/lib/store';
 import { useRouter } from 'next/navigation';
 import { useQuery, useMutation } from '@tanstack/react-query';
@@ -116,6 +116,20 @@ export default function SettingsPage() {
     },
     onError: () => {
       showToast.error('Failed to upload avatar');
+    },
+  });
+
+  // Avatar delete mutation
+  const avatarDeleteMutation = useMutation({
+    mutationFn: async () => {
+      await api.delete('/users/me/avatar');
+    },
+    onSuccess: () => {
+      showToast.success('Avatar removed successfully!');
+      setAvatarPreview(null);
+    },
+    onError: () => {
+      showToast.error('Failed to remove avatar');
     },
   });
 
@@ -267,6 +281,16 @@ export default function SettingsPage() {
                       className="h-9 px-4 bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-black rounded-lg text-sm font-semibold transition-colors disabled:opacity-50"
                     >
                       {avatarUploadMutation.isPending ? 'Uploading...' : 'Upload Avatar'}
+                    </button>
+                  )}
+                  {avatarPreview && !avatarFile && (
+                    <button
+                      onClick={() => avatarDeleteMutation.mutate()}
+                      disabled={avatarDeleteMutation.isPending}
+                      className="h-9 px-4 bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-500 rounded-lg text-sm font-medium transition-colors disabled:opacity-50 flex items-center gap-2"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                      {avatarDeleteMutation.isPending ? 'Removing...' : 'Remove'}
                     </button>
                   )}
                 </div>

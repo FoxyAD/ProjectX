@@ -115,156 +115,192 @@ export default function ProfilePage() {
     }
   };
 
+  // Format join date nicely
+  const formatJoinDate = (dateStr: string) => {
+    try {
+      const date = new Date(dateStr);
+      return date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    } catch {
+      return dateStr;
+    }
+  };
+
+  // Format large numbers
+  const formatNumber = (num: number | string) => {
+    const n = typeof num === 'string' ? parseInt(num) : num;
+    if (n >= 1000000) return `${(n / 1000000).toFixed(1)}M`;
+    if (n >= 1000) return `${(n / 1000).toFixed(1)}K`;
+    return n.toString();
+  };
+
   return (
     <div className="min-h-screen">
-      {/* Banner */}
-      <div 
-        className="relative h-[200px] md:h-[200px] overflow-hidden"
-        style={{
-          background: 'linear-gradient(to bottom right, var(--accent-primary), var(--accent-dark))'
-        }}
-      />
+      {/* Banner with subtle pattern */}
+      <div className="relative h-[180px] overflow-hidden">
+        <div 
+          className="absolute inset-0"
+          style={{
+            background: 'linear-gradient(135deg, rgba(34, 211, 238, 0.15) 0%, rgba(8, 145, 178, 0.25) 100%)',
+          }}
+        />
+        {/* Subtle grid pattern overlay */}
+        <div 
+          className="absolute inset-0 opacity-10"
+          style={{
+            backgroundImage: 'radial-gradient(circle at 1px 1px, rgba(255,255,255,0.3) 1px, transparent 0)',
+            backgroundSize: '24px 24px'
+          }}
+        />
+      </div>
 
       {/* Profile Content */}
-      <div className="max-w-[1280px] mx-auto px-8 md:px-8 relative" style={{ top: '-60px' }}>
-        {/* Profile Info */}
-        <div className="flex flex-col md:flex-row md:items-start gap-6 mb-4">
-          {/* Avatar */}
-          <div className="relative">
-            <div className="w-30 h-30 md:w-30 md:h-30 rounded-full border-4 border-[var(--bg-primary)] bg-[var(--bg-secondary)] shadow-xl overflow-hidden">
-              {userData.avatar ? (
-                <img src={userData.avatar} alt={userData.displayName} className="w-full h-full object-cover" />
-              ) : (
-                <div className="w-full h-full bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-dark)] flex items-center justify-center">
-                  <User className="w-16 h-16 text-black" />
-                </div>
-              )}
-            </div>
-            {isOwnProfile && (
-              <button 
-                onClick={() => router.push('/settings')}
-                className="absolute bottom-0 right-0 w-8 h-8 bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] border-2 border-[var(--bg-primary)] rounded-full flex items-center justify-center transition-colors"
-                title="Edit Profile"
-              >
-                <Camera className="w-4 h-4 text-black" />
-              </button>
-            )}
-          </div>
-
-          {/* User Info */}
-          <div className="flex-1">
-            {/* Username & Actions */}
-            <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
-              <div>
-                {/* Username with verification */}
-                <div className="flex items-center gap-2 mb-1">
-                  <h1 className="text-3xl md:text-3xl font-bold">{userData.displayName}</h1>
-                  {userData.verified && (
-                    <div className="w-6 h-6 bg-[var(--accent-primary)] rounded-full flex items-center justify-center">
-                      <span className="text-black text-xs font-bold">✓</span>
+      <div className="max-w-[1200px] mx-auto px-6">
+        {/* Profile Header Card */}
+        <div className="relative -mt-20 mb-6">
+          <div className="bg-[var(--bg-secondary)] rounded-xl border border-[var(--bg-hover)] p-6">
+            <div className="flex flex-col md:flex-row gap-6">
+              {/* Avatar */}
+              <div className="relative flex-shrink-0">
+                <div className="w-32 h-32 rounded-xl border-4 border-[var(--bg-secondary)] bg-[var(--bg-primary)] shadow-lg overflow-hidden">
+                  {userData.avatar ? (
+                    <img src={userData.avatar} alt={userData.displayName} className="w-full h-full object-cover" />
+                  ) : (
+                    <div className="w-full h-full bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-dark)] flex items-center justify-center">
+                      <User className="w-12 h-12 text-black" />
                     </div>
                   )}
                 </div>
+                {isOwnProfile && (
+                  <button 
+                    onClick={() => router.push('/settings')}
+                    className="absolute -bottom-2 -right-2 w-9 h-9 bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg flex items-center justify-center transition-colors shadow-lg"
+                    title="Change Avatar"
+                  >
+                    <Camera className="w-4 h-4 text-black" />
+                  </button>
+                )}
+              </div>
 
-                {/* Handle & Join Date */}
-                <div className="flex items-center gap-3 text-sm text-[var(--text-secondary)] mb-4">
-                  <span>@{userData.username}</span>
-                  <span>•</span>
-                  <span>Joined {userData.joinedDate}</span>
-                </div>
+              {/* User Info */}
+              <div className="flex-1 min-w-0">
+                <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+                  <div className="min-w-0">
+                    {/* Name & Verification */}
+                    <div className="flex items-center gap-2 mb-1">
+                      <h1 className="text-2xl font-bold truncate">{userData.displayName}</h1>
+                      {userData.verified && (
+                        <div className="flex-shrink-0 w-5 h-5 bg-[var(--accent-primary)] rounded-full flex items-center justify-center">
+                          <span className="text-black text-xs font-bold">✓</span>
+                        </div>
+                      )}
+                    </div>
 
-                {/* Bio */}
-                {userData.bio && (
-                  <div className="max-w-[600px]">
-                    <p className={`text-base leading-relaxed whitespace-pre-wrap ${!bioExpanded ? 'line-clamp-3' : ''}`}>
-                      {userData.bio}
-                    </p>
-                    {userData.bio.length > 150 && (
-                      <button
-                        onClick={() => setBioExpanded(!bioExpanded)}
-                        className="text-[var(--accent-primary)] hover:text-[var(--accent-hover)] text-sm mt-1"
-                      >
-                        {bioExpanded ? 'Show less' : 'Show more'}
-                      </button>
+                    {/* Username & Join Date */}
+                    <div className="flex items-center gap-2 text-sm text-[var(--text-secondary)] mb-3">
+                      <span className="text-[var(--accent-primary)]">@{userData.username}</span>
+                      <span>•</span>
+                      <Calendar className="w-3.5 h-3.5" />
+                      <span>Joined {formatJoinDate(userData.joinedDate)}</span>
+                    </div>
+
+                    {/* Bio */}
+                    {userData.bio && (
+                      <p className="text-sm text-[var(--text-secondary)] max-w-lg line-clamp-2">
+                        {userData.bio}
+                      </p>
                     )}
                   </div>
-                )}
 
-                {/* Statistics */}
-                <div className="flex gap-8 md:gap-8 mt-5">
-                  <div className="flex flex-col">
-                    <span className="text-2xl md:text-2xl font-bold">{userData.stats.totalViews}</span>
-                    <span className="text-sm text-[var(--text-secondary)] mt-1">Total Views</span>
-                  </div>
-                  <div className="flex flex-col">
-                    <span className="text-2xl md:text-2xl font-bold">{userData.stats.subscribers}</span>
-                    <span className="text-sm text-[var(--text-secondary)] mt-1">Subscribers</span>
-                  </div>
-                  <div className="flex flex-col">
-                    <span className="text-2xl md:text-2xl font-bold">{userData.stats.videos}</span>
-                    <span className="text-sm text-[var(--text-secondary)] mt-1">Videos</span>
+                  {/* Action Button */}
+                  <div className="flex-shrink-0">
+                    {isOwnProfile ? (
+                      <button 
+                        onClick={() => router.push('/settings')}
+                        className="h-10 px-5 bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-black text-sm font-semibold rounded-lg transition-colors flex items-center gap-2"
+                      >
+                        <Settings className="w-4 h-4" />
+                        Edit Profile
+                      </button>
+                    ) : (
+                      <div className="flex gap-2">
+                        <button 
+                          onClick={async () => {
+                            try {
+                              if (isSubscribed) {
+                                await api.delete(`/users/${profile?.id}/subscribe`);
+                                setIsSubscribed(false);
+                              } else {
+                                await api.post(`/users/${profile?.id}/subscribe`);
+                                setIsSubscribed(true);
+                              }
+                            } catch (error) {
+                              console.error('Subscribe error:', error);
+                            }
+                          }}
+                          className={`h-10 px-5 ${isSubscribed ? 'bg-[var(--bg-primary)] border border-[var(--bg-hover)]' : 'bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-black'} text-sm font-semibold rounded-lg flex items-center gap-2 transition-colors`}
+                        >
+                          <Bell className="w-4 h-4" />
+                          {isSubscribed ? 'Subscribed' : 'Subscribe'}
+                        </button>
+                        <button className="h-10 w-10 bg-[var(--bg-primary)] hover:bg-[var(--bg-hover)] border border-[var(--bg-hover)] rounded-lg flex items-center justify-center transition-colors">
+                          <Share2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
+            </div>
 
-              {/* Action Buttons */}
-              <div className="flex flex-col md:flex-row gap-3 mt-6 md:mt-0">
-                {isOwnProfile ? (
-                  <button 
-                    onClick={() => router.push('/settings')}
-                    className="h-10 px-6 bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-black text-sm font-semibold rounded-lg transition-colors flex items-center gap-2"
-                  >
-                    <Settings className="w-4 h-4" />
-                    Edit Profile
-                  </button>
-                ) : (
-                  <button 
-                    onClick={async () => {
-                      try {
-                        if (isSubscribed) {
-                          await api.delete(`/users/${profile?.id}/subscribe`);
-                          setIsSubscribed(false);
-                        } else {
-                          await api.post(`/users/${profile?.id}/subscribe`);
-                          setIsSubscribed(true);
-                        }
-                      } catch (error) {
-                        console.error('Subscribe error:', error);
-                      }
-                    }}
-                    className={`h-10 px-6 ${isSubscribed ? 'bg-[var(--bg-secondary)] border border-[var(--bg-hover)]' : 'bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-black'} text-sm font-semibold rounded-lg flex items-center gap-2 transition-colors`}
-                  >
-                    <Bell className="w-4 h-4" />
-                    {isSubscribed ? 'Subscribed' : 'Subscribe'}
-                  </button>
-                )}
-                {!isOwnProfile && (
-                  <button className="h-10 px-5 bg-[var(--bg-secondary)] hover:bg-[var(--bg-hover)] border border-[var(--bg-hover)] text-sm rounded-lg flex items-center gap-2 transition-colors">
-                    <Share2 className="w-4 h-4" />
-                    Share
-                  </button>
-                )}
+            {/* Stats Row */}
+            <div className="flex gap-6 mt-6 pt-5 border-t border-[var(--bg-hover)]">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-[var(--bg-primary)] flex items-center justify-center">
+                  <Eye className="w-5 h-5 text-[var(--accent-primary)]" />
+                </div>
+                <div>
+                  <div className="text-lg font-bold">{formatNumber(userData.stats.totalViews)}</div>
+                  <div className="text-xs text-[var(--text-secondary)]">Total Views</div>
+                </div>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-[var(--bg-primary)] flex items-center justify-center">
+                  <User className="w-5 h-5 text-[var(--accent-primary)]" />
+                </div>
+                <div>
+                  <div className="text-lg font-bold">{formatNumber(userData.stats.subscribers)}</div>
+                  <div className="text-xs text-[var(--text-secondary)]">Subscribers</div>
+                </div>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-[var(--bg-primary)] flex items-center justify-center">
+                  <VideoIcon className="w-5 h-5 text-[var(--accent-primary)]" />
+                </div>
+                <div>
+                  <div className="text-lg font-bold">{formatNumber(userData.stats.videos)}</div>
+                  <div className="text-xs text-[var(--text-secondary)]">Videos</div>
+                </div>
               </div>
             </div>
           </div>
         </div>
 
         {/* Tab Navigation */}
-        <div className="sticky top-16 bg-[var(--bg-primary)] z-10 border-b border-[var(--bg-hover)] mt-8">
-          <div className="flex gap-8 overflow-x-auto">
+        <div className="bg-[var(--bg-secondary)] rounded-lg border border-[var(--bg-hover)] mb-6">
+          <div className="flex">
             {(['overview', 'videos', 'about'] as Tab[]).map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className={`py-4 text-base font-medium capitalize whitespace-nowrap relative transition-colors ${
+                className={`flex-1 py-3 text-sm font-medium capitalize transition-all relative ${
                   activeTab === tab
-                    ? 'text-[var(--text-primary)]'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                }`}
+                    ? 'text-[var(--accent-primary)] bg-[var(--bg-primary)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
+                } ${tab === 'overview' ? 'rounded-l-lg' : ''} ${tab === 'about' ? 'rounded-r-lg' : ''}`}
               >
-                {tab}
+                {tab.charAt(0).toUpperCase() + tab.slice(1)}
                 {activeTab === tab && (
-                  <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[var(--accent-primary)]" />
+                  <div className="absolute bottom-0 left-4 right-4 h-0.5 bg-[var(--accent-primary)] rounded-full" />
                 )}
               </button>
             ))}
@@ -272,14 +308,14 @@ export default function ProfilePage() {
         </div>
 
         {/* Tab Content */}
-        <div className="pt-8 px-8 pb-16 min-h-[400px]">
+        <div className="pb-16 min-h-[400px]">
           {/* Overview Tab */}
           {activeTab === 'overview' && (
             <div>
               {/* Recent Videos */}
-              <div>
+              <div className="bg-[var(--bg-secondary)] rounded-xl border border-[var(--bg-hover)] p-6">
                 <div className="flex justify-between items-center mb-5">
-                  <h2 className="text-xl font-bold">Recent Videos</h2>
+                  <h2 className="text-lg font-bold">Recent Videos</h2>
                   {userVideos.length > 4 && (
                     <button
                       onClick={() => setActiveTab('videos')}
@@ -307,7 +343,7 @@ export default function ProfilePage() {
                       <VideoCard
                         key={video.id}
                         {...video}
-                        creator={video.creator?.username}
+                        
                       />
                     ))
                   )}
@@ -318,10 +354,11 @@ export default function ProfilePage() {
 
           {/* Videos Tab */}
           {activeTab === 'videos' && (
-            <div>
+            <div className="bg-[var(--bg-secondary)] rounded-xl border border-[var(--bg-hover)] p-6">
               {/* Filter Bar */}
-              <div className="flex justify-between items-center mb-6 p-4 bg-[var(--bg-secondary)] border border-[var(--bg-hover)] rounded-lg">
-                <select className="w-[200px] h-10 px-3 bg-[var(--bg-primary)] border border-[var(--bg-hover)] rounded-md text-sm">
+              <div className="flex justify-between items-center mb-6">
+                <h2 className="text-lg font-bold">All Videos</h2>
+                <select className="h-9 px-3 bg-[var(--bg-primary)] border border-[var(--bg-hover)] rounded-lg text-sm">
                   <option>Newest first</option>
                   <option>Oldest first</option>
                   <option>Most viewed</option>
@@ -344,7 +381,7 @@ export default function ProfilePage() {
                     <VideoCard
                       key={video.id}
                       {...video}
-                      creator={video.creator?.username}
+                      
                     />
                   ))
                 )}
@@ -354,55 +391,55 @@ export default function ProfilePage() {
 
           {/* About Tab */}
           {activeTab === 'about' && (
-            <div className="max-w-[800px] mx-auto">
-              <div className="space-y-8">
-                {/* Description */}
-                <div>
-                  <h3 className="text-lg font-bold mb-3">Description</h3>
-                  <p className="text-base text-[var(--text-secondary)] leading-relaxed">
-                    {userData.bio}
-                  </p>
-                </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {/* Description Card */}
+              <div className="bg-[var(--bg-secondary)] rounded-xl border border-[var(--bg-hover)] p-6">
+                <h3 className="text-lg font-bold mb-4">About</h3>
+                <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+                  {userData.bio || 'No bio yet.'}
+                </p>
+              </div>
 
-                {/* Details */}
-                <div>
-                  <h3 className="text-lg font-bold mb-3">Details</h3>
-                  <div className="space-y-3">
-                    {userData.location && (
-                      <div className="flex items-center gap-3 text-base">
-                        <MapPin className="w-5 h-5 text-[var(--text-secondary)]" />
-                        <span className="text-[var(--text-secondary)]">Location:</span>
-                        <span>{userData.location}</span>
+              {/* Details Card */}
+              <div className="bg-[var(--bg-secondary)] rounded-xl border border-[var(--bg-hover)] p-6">
+                <h3 className="text-lg font-bold mb-4">Details</h3>
+                <div className="space-y-4">
+                  {userData.location && (
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-lg bg-[var(--bg-primary)] flex items-center justify-center">
+                        <MapPin className="w-4 h-4 text-[var(--accent-primary)]" />
                       </div>
-                    )}
-                    {userData.website && (
-                      <div className="flex items-center gap-3 text-base">
-                        <Globe className="w-5 h-5 text-[var(--text-secondary)]" />
-                        <span className="text-[var(--text-secondary)]">Website:</span>
+                      <div>
+                        <div className="text-xs text-[var(--text-secondary)]">Location</div>
+                        <div className="text-sm">{userData.location}</div>
+                      </div>
+                    </div>
+                  )}
+                  {userData.website && (
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-lg bg-[var(--bg-primary)] flex items-center justify-center">
+                        <Globe className="w-4 h-4 text-[var(--accent-primary)]" />
+                      </div>
+                      <div>
+                        <div className="text-xs text-[var(--text-secondary)]">Website</div>
                         <a
                           href={userData.website}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-[var(--accent-primary)] hover:text-[var(--accent-hover)] underline"
+                          className="text-sm text-[var(--accent-primary)] hover:underline"
                         >
                           {userData.website}
                         </a>
                       </div>
-                    )}
-                    <div className="flex items-center gap-3 text-base">
-                      <Calendar className="w-5 h-5 text-[var(--text-secondary)]" />
-                      <span className="text-[var(--text-secondary)]">Joined:</span>
-                      <span>{userData.joinedDate}</span>
                     </div>
-                    <div className="flex items-center gap-3 text-base">
-                      <Eye className="w-5 h-5 text-[var(--text-secondary)]" />
-                      <span className="text-[var(--text-secondary)]">Total Views:</span>
-                      <span>{userData.stats.totalViews}</span>
+                  )}
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-lg bg-[var(--bg-primary)] flex items-center justify-center">
+                      <Calendar className="w-4 h-4 text-[var(--accent-primary)]" />
                     </div>
-                    <div className="flex items-center gap-3 text-base">
-                      <VideoIcon className="w-5 h-5 text-[var(--text-secondary)]" />
-                      <span className="text-[var(--text-secondary)]">Videos:</span>
-                      <span>{userData.stats.videos}</span>
+                    <div>
+                      <div className="text-xs text-[var(--text-secondary)]">Joined</div>
+                      <div className="text-sm">{formatJoinDate(userData.joinedDate)}</div>
                     </div>
                   </div>
                 </div>

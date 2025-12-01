@@ -22,9 +22,7 @@ import { VideoId } from '../../../video/domain/value-objects/video-id.vo';
 import { DetectNSFWCommand } from '../../../video/application/commands/detect-nsfw/detect-nsfw.command';
 import { DetectIntroOutroCommand } from '../../../video/application/commands/detect-intro-outro/detect-intro-outro.command';
 import { VideoTrimmerService } from '../../../video/infrastructure/trimming/video-trimmer.service';
-import { StorageService } from '../../../storage/application/services/storage.service';
 import * as fs from 'fs/promises';
-import * as path from 'path';
 
 @Processor('transcode-jobs', {
   concurrency: 1, // Process 1 job at a time (CPU intensive)
@@ -40,7 +38,6 @@ export class TranscoderProcessor extends WorkerHost {
     private readonly videoRepository: IVideoRepository,
     private readonly commandBus: CommandBus,
     private readonly videoTrimmer: VideoTrimmerService,
-    private readonly storageService: StorageService,
   ) {
     super();
   }
@@ -66,11 +63,9 @@ export class TranscoderProcessor extends WorkerHost {
       let video = await this.videoRepository.findById(videoId);
       
       // Convert relative storage path to absolute filesystem path
-      // PRODUCTION-READY: Normalize all paths consistently
-      // Expected format: "originals/xxx/file.mp4" or "uploads/file.mp4"
-      // Docker: /app/storage, Local: ./storage -> /app/storage
-      const basePath = process.env.STORAGE_LOCAL_PATH || './storage';
-      const absoluteBasePath = basePath.startsWith('/') ? basePath : '/app/storage';
+      // NEW FLOW: Originals are ALWAYS local (saved by grabber, NOT uploaded to MinIO)
+      // Expected format: "originals/{jobId}/{file}.mp4"
+      const absoluteBasePath = '/app/storage';
       
       // Normalize source path: remove any leading ./ or ./storage/ prefix
       let normalizedSourcePath = transcodeJob.sourceVideoPath;
@@ -85,28 +80,16 @@ export class TranscoderProcessor extends WorkerHost {
       const absoluteSourcePath = `${absoluteBasePath}/${normalizedSourcePath}`;
       let sourcePathForTranscode = absoluteSourcePath;
       
-      this.logger.log(`🔧 Path normalization: ${transcodeJob.sourceVideoPath} → ${absoluteSourcePath}`);
+      this.logger.log(`🔧 Source path: ${absoluteSourcePath}`);
       
-      // CRITICAL: Check if video exists locally, download from storage if not
+      // Verify file exists locally (it MUST exist - grabber saves it locally)
       try {
         await fs.access(absoluteSourcePath);
-        this.logger.log(`✅ Video found locally: ${absoluteSourcePath}`);
+        const stats = await fs.stat(absoluteSourcePath);
+        const sizeMB = (stats.size / 1024 / 1024).toFixed(2);
+        this.logger.log(`✅ Video found locally: ${absoluteSourcePath} (${sizeMB}MB)`);
       } catch (error) {
-        this.logger.warn(`⚠️  Video NOT found locally: ${absoluteSourcePath}`);
-        this.logger.log(`📥 Downloading from storage provider: ${normalizedSourcePath}`);
-        
-        // Download from storage (MinIO/S3/SFTP)
-        const videoBuffer = await this.storageService.downloadFile(normalizedSourcePath);
-        
-        // Ensure directory exists
-        const dir = path.dirname(absoluteSourcePath);
-        await fs.mkdir(dir, { recursive: true });
-        
-        // Save to local storage
-        await fs.writeFile(absoluteSourcePath, videoBuffer);
-        
-        const sizeMB = (videoBuffer.length / 1024 / 1024).toFixed(2);
-        this.logger.log(`✅ Downloaded ${sizeMB}MB to ${absoluteSourcePath}`);
+        throw new Error(`Source video NOT found locally: ${absoluteSourcePath}. Grabber should have saved it.`);
       }
       
       let trimmedDuration: number | null = null;
@@ -215,7 +198,7 @@ export class TranscoderProcessor extends WorkerHost {
 
   /**
    * Cleanup source files after successful transcoding
-   * Deletes from BOTH local storage AND S3/MinIO
+   * Deletes ONLY from LOCAL storage (originals are NOT uploaded to MinIO anymore)
    */
   private async cleanupSourceFiles(jobId: string): Promise<void> {
     this.logger.log(`🧹 Running cleanup for job: ${jobId}`);
@@ -229,9 +212,6 @@ export class TranscoderProcessor extends WorkerHost {
 
       const fs = await import('fs/promises');
       const path = await import('path');
-      const localFilesToDelete: string[] = [];
-      const s3FilesToDelete: string[] = [];
-      let originalDir: string | null = null;
       
       // Normalize source path (remove ./ prefix if present)
       let normalizedSourcePath = transcodeJob.sourceVideoPath;
@@ -244,61 +224,45 @@ export class TranscoderProcessor extends WorkerHost {
       }
       
       // Build absolute local path
-      const basePath = process.env.STORAGE_LOCAL_PATH || './storage';
-      const absoluteBasePath = basePath.startsWith('/') ? basePath : '/app/storage';
+      const absoluteBasePath = '/app/storage';
       const originalPath = `${absoluteBasePath}/${normalizedSourcePath}`;
-      localFilesToDelete.push(originalPath);
-      s3FilesToDelete.push(normalizedSourcePath);
-      originalDir = path.dirname(originalPath);
+      const originalDir = path.dirname(originalPath);
       
-      // Add trimmed file to delete list (if it exists)
+      // Files to delete: original + trimmed version
       const ext = path.extname(originalPath);
       const basename = path.basename(originalPath, ext);
       const trimmedPath = `${originalDir}/${basename}_trimmed${ext}`;
-      localFilesToDelete.push(trimmedPath);
-      // Trimmed file is only local, not uploaded to S3
       
-      // 1. Delete from LOCAL storage
-      let localDeletedCount = 0;
-      for (const filePath of localFilesToDelete) {
-        try {
-          await fs.access(filePath);
-          await fs.unlink(filePath);
-          this.logger.log(`🗑️ Deleted local file: ${filePath}`);
-          localDeletedCount++;
-        } catch (err) {
-          // File might not exist (e.g., no trimming happened), that's OK
-          this.logger.debug(`Could not delete local ${filePath}: ${(err as Error).message}`);
-        }
+      // Delete original file
+      try {
+        await fs.access(originalPath);
+        await fs.unlink(originalPath);
+        this.logger.log(`🗑️ Deleted original: ${originalPath}`);
+      } catch (err) {
+        this.logger.debug(`Original not found: ${originalPath}`);
       }
       
-      // Delete empty directory if all files were deleted
-      if (originalDir && localDeletedCount > 0) {
-        try {
-          const remainingFiles = await fs.readdir(originalDir);
-          if (remainingFiles.length === 0) {
-            await fs.rmdir(originalDir);
-            this.logger.log(`🗑️ Deleted empty directory: ${originalDir}`);
-          }
-        } catch (dirError) {
-          this.logger.debug(`Could not delete directory ${originalDir}: ${(dirError as Error).message}`);
-        }
+      // Delete trimmed file (if exists)
+      try {
+        await fs.access(trimmedPath);
+        await fs.unlink(trimmedPath);
+        this.logger.log(`🗑️ Deleted trimmed: ${trimmedPath}`);
+      } catch (err) {
+        this.logger.debug(`Trimmed not found: ${trimmedPath}`);
       }
       
-      // 2. Delete from S3/MinIO storage
-      let s3DeletedCount = 0;
-      for (const s3Path of s3FilesToDelete) {
-        try {
-          await this.storageService.deleteFile(s3Path);
-          this.logger.log(`🗑️ Deleted from S3: ${s3Path}`);
-          s3DeletedCount++;
-        } catch (s3Error) {
-          this.logger.warn(`⚠️ Could not delete from S3 ${s3Path}: ${(s3Error as Error).message}`);
-          // Don't fail - file might not exist in S3 or already deleted
+      // Delete empty directory
+      try {
+        const remainingFiles = await fs.readdir(originalDir);
+        if (remainingFiles.length === 0) {
+          await fs.rmdir(originalDir);
+          this.logger.log(`🗑️ Deleted empty directory: ${originalDir}`);
         }
+      } catch (dirError) {
+        this.logger.debug(`Could not delete directory: ${(dirError as Error).message}`);
       }
       
-      this.logger.log(`✅ Cleanup complete - deleted ${localDeletedCount} local files, ${s3DeletedCount} S3 files`);
+      this.logger.log(`✅ Cleanup complete for job: ${jobId}`);
     } catch (cleanupError) {
       this.logger.warn(`Cleanup failed (non-critical):`, cleanupError);
       // Don't fail the entire job if cleanup fails - transcoding already succeeded

@@ -205,6 +205,20 @@ export class GrabJob extends AggregateRoot<GrabJobId> {
     this._updatedAt = new Date();
   }
 
+  /**
+   * Force retry - resets attempts counter (for manual retry from UI)
+   */
+  public forceRetry(): void {
+    if (!this._status.isFailed()) {
+      throw new Error('Can only force retry failed jobs');
+    }
+
+    this._status = GrabStatus.pending();
+    this._attempts = 0; // Reset attempts
+    this._errorMessage = undefined;
+    this._updatedAt = new Date();
+  }
+
   // ========== Getters ==========
 
   get sourceUrl(): SourceUrl {

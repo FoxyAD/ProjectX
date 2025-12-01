@@ -57,11 +57,18 @@ export default function WatchPage() {
     },
   });
 
-  // Track view on mount (once)
+  // Track view on mount (once) - works for both guests and authenticated users
   useEffect(() => {
-    if (videoId && isAuthenticated) {
-      api.post(`/users/me/history`, { videoId, progress: 0 })
+    if (videoId) {
+      // Track view for everyone (increments view count)
+      api.post(`/videos/${videoId}/view`)
         .catch(() => {}); // Silent fail - tracking not critical
+      
+      // Also track in history for authenticated users
+      if (isAuthenticated) {
+        api.post(`/users/me/history`, { videoId, progress: 0 })
+          .catch(() => {}); // Silent fail - history not critical
+      }
     }
   }, [videoId, isAuthenticated]);
 
@@ -235,7 +242,9 @@ export default function WatchPage() {
           {/* Creator & Stats + Actions */}
           <div className="flex items-center justify-between mb-4 pb-4 border-b border-[var(--bg-hover)]">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-[var(--bg-secondary)] rounded-full" />
+              <div className="w-10 h-10 bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-dark)] rounded-full flex items-center justify-center">
+                <span className="text-sm font-bold text-black">{(video.creator || 'U').charAt(0).toUpperCase()}</span>
+              </div>
               <div>
                 <p className="text-sm font-semibold">{video.creator || 'Unknown'}</p>
                 <p className="text-xs text-[var(--text-secondary)]">
@@ -249,13 +258,13 @@ export default function WatchPage() {
               <button
                 onClick={handleLike}
                 disabled={likeMutation.isPending}
-                className={`flex items-center gap-2 h-10 px-5 border rounded-lg text-sm font-medium transition-all ${
+                className={`flex items-center gap-2 h-10 px-4 border rounded-lg text-sm font-medium transition-all ${
                   isLiked
                     ? 'bg-[rgba(34,211,238,0.15)] border-[var(--accent-primary)] text-[var(--accent-primary)]'
                     : 'bg-[var(--bg-secondary)] border-[var(--bg-hover)] hover:bg-[var(--bg-hover)] hover:border-[var(--accent-primary)]'
                 }`}
               >
-                <ThumbsUp className={`w-5 h-5 ${isLiked ? 'fill-[var(--accent-primary)]' : ''}`} />
+                <ThumbsUp className={`w-4 h-4 ${isLiked ? 'fill-[var(--accent-primary)]' : ''}`} />
                 <span>{likesCount}</span>
               </button>
               
@@ -263,42 +272,45 @@ export default function WatchPage() {
               <button
                 onClick={handleDislike}
                 disabled={dislikeMutation.isPending}
-                className={`flex items-center gap-2 h-10 px-5 border rounded-lg text-sm font-medium transition-all ${
+                className={`flex items-center gap-2 h-10 px-4 border rounded-lg text-sm font-medium transition-all ${
                   isDisliked
                     ? 'bg-[rgba(34,211,238,0.15)] border-[var(--accent-primary)] text-[var(--accent-primary)]'
                     : 'bg-[var(--bg-secondary)] border-[var(--bg-hover)] hover:bg-[var(--bg-hover)] hover:border-[var(--accent-primary)]'
                 }`}
               >
-                <ThumbsDown className={`w-5 h-5 ${isDisliked ? 'fill-[var(--accent-primary)]' : ''}`} />
+                <ThumbsDown className={`w-4 h-4 ${isDisliked ? 'fill-[var(--accent-primary)]' : ''}`} />
               </button>
               
-              {/* Favorite Button - Filled quando attivo */}
+              {/* Favorite Button */}
               <button
                 onClick={handleFavorite}
                 disabled={favoriteMutation.isPending}
-                className={`flex items-center gap-2 h-10 px-5 border rounded-lg text-sm font-medium transition-all ${
+                className={`flex items-center gap-2 h-10 px-4 border rounded-lg text-sm font-medium transition-all ${
                   isFavorited
                     ? 'bg-[rgba(34,211,238,0.15)] border-[var(--accent-primary)] text-[var(--accent-primary)]'
                     : 'bg-[var(--bg-secondary)] border-[var(--bg-hover)] hover:bg-[var(--bg-hover)] hover:border-[var(--accent-primary)]'
                 }`}
               >
-                <Heart className={`w-5 h-5 ${isFavorited ? 'fill-[var(--accent-primary)]' : ''}`} />
+                <Heart className={`w-4 h-4 ${isFavorited ? 'fill-[var(--accent-primary)]' : ''}`} />
+                <span className="hidden sm:inline">{isFavorited ? 'Saved' : 'Save'}</span>
               </button>
               
               {/* Share Button */}
               <button 
                 onClick={handleShare}
-                className="flex items-center gap-2 h-10 px-5 bg-[var(--bg-secondary)] hover:bg-[var(--bg-hover)] border border-[var(--bg-hover)] hover:border-[var(--accent-primary)] rounded-lg text-sm font-medium transition-all"
+                className="flex items-center gap-2 h-10 px-4 bg-[var(--bg-secondary)] hover:bg-[var(--bg-hover)] border border-[var(--bg-hover)] hover:border-[var(--accent-primary)] rounded-lg text-sm font-medium transition-all"
               >
-                <Share2 className="w-5 h-5" />
+                <Share2 className="w-4 h-4" />
+                <span className="hidden sm:inline">Share</span>
               </button>
               
               {/* Report Button */}
               <button 
                 onClick={() => setIsReportModalOpen(true)}
-                className="flex items-center gap-2 h-10 px-5 bg-[var(--bg-secondary)] hover:bg-[var(--bg-hover)] border border-[var(--bg-hover)] hover:border-[var(--accent-primary)] rounded-lg text-sm font-medium transition-all"
+                className="flex items-center gap-2 h-10 px-4 bg-[var(--bg-secondary)] hover:bg-[var(--bg-hover)] border border-[var(--bg-hover)] hover:border-[var(--accent-primary)] rounded-lg text-sm font-medium transition-all"
               >
-                <Flag className="w-5 h-5" />
+                <Flag className="w-4 h-4" />
+                <span className="hidden sm:inline">Report</span>
               </button>
             </div>
           </div>

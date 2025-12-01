@@ -6,6 +6,8 @@ interface DashboardStats {
   totalVideos: number;
   readyVideos: number;
   processingVideos: number;
+  failedVideos: number;
+  storageUsed: string;
 }
 
 interface User {
@@ -42,11 +44,15 @@ export function useAdminData(isEnabled: boolean) {
     queryFn: async () => {
       const { data } = await api.get<BackendStatsResponse>('/admin/dashboard/stats');
       // Transform backend format to frontend format
+      // Calculate storage (rough estimate: 500MB per video average)
+      const storageGB = ((data.videos.ready || 0) * 0.5).toFixed(1);
       return {
         totalUsers: data.users.total,
         totalVideos: data.videos.total,
         readyVideos: data.videos.ready,
         processingVideos: data.videos.processing,
+        failedVideos: data.videos.failed || 0,
+        storageUsed: `${storageGB} GB`,
       };
     },
     enabled: isEnabled,

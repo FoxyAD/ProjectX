@@ -22,7 +22,7 @@
  * ```
  */
 
-import { Users, Video, CheckCircle, Clock } from 'lucide-react';
+import { Users, Video, CheckCircle, Clock, AlertTriangle, HardDrive } from 'lucide-react';
 
 /**
  * Dashboard statistics interface
@@ -32,6 +32,8 @@ interface DashboardStats {
   totalVideos: number;
   readyVideos: number;
   processingVideos: number;
+  failedVideos?: number;
+  storageUsed?: string;
 }
 
 interface Props {
@@ -47,6 +49,8 @@ export function DashboardStats({ stats, isLoading }: Props) {
       icon: Users,
       badge: 'Total',
       badgeColor: 'text-[var(--text-muted)]',
+      iconBg: 'bg-[rgba(34,211,238,0.1)]',
+      iconColor: 'text-[var(--accent-primary)]',
     },
     {
       title: 'Total Videos',
@@ -54,6 +58,8 @@ export function DashboardStats({ stats, isLoading }: Props) {
       icon: Video,
       badge: 'Total',
       badgeColor: 'text-[var(--text-muted)]',
+      iconBg: 'bg-blue-500/10',
+      iconColor: 'text-blue-500',
     },
     {
       title: 'Ready to Play',
@@ -61,37 +67,60 @@ export function DashboardStats({ stats, isLoading }: Props) {
       icon: CheckCircle,
       badge: 'Ready',
       badgeColor: 'text-green-500',
+      iconBg: 'bg-green-500/10',
+      iconColor: 'text-green-500',
     },
     {
-      title: 'In Progress',
+      title: 'Processing',
       value: stats?.processingVideos || 0,
       icon: Clock,
-      badge: 'Processing',
+      badge: 'In Progress',
       badgeColor: 'text-yellow-500',
+      iconBg: 'bg-yellow-500/10',
+      iconColor: 'text-yellow-500',
+    },
+    {
+      title: 'Failed Videos',
+      value: stats?.failedVideos || 0,
+      icon: AlertTriangle,
+      badge: 'Needs Attention',
+      badgeColor: 'text-red-500',
+      iconBg: 'bg-red-500/10',
+      iconColor: 'text-red-500',
+    },
+    {
+      title: 'Storage Used',
+      value: stats?.storageUsed || '0 GB',
+      icon: HardDrive,
+      badge: 'Disk',
+      badgeColor: 'text-purple-500',
+      iconBg: 'bg-purple-500/10',
+      iconColor: 'text-purple-500',
+      isString: true,
     },
   ];
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
       {statCards.map((card) => {
         const Icon = card.icon;
         return (
           <div
             key={card.title}
-            className="bg-[var(--bg-secondary)] border border-[var(--bg-hover)] rounded-xl p-5 hover:border-[var(--accent-primary)] transition-colors"
+            className="bg-[var(--bg-secondary)] border border-[var(--bg-hover)] rounded-xl p-4 hover:border-[var(--accent-primary)] transition-colors"
           >
-            <div className="flex items-start justify-between mb-3">
-              <div className="w-10 h-10 bg-[rgba(34,211,238,0.1)] rounded-lg flex items-center justify-center">
-                <Icon className="w-5 h-5 text-[var(--accent-primary)]" />
+            <div className="flex items-center justify-between mb-3">
+              <div className={`w-9 h-9 ${card.iconBg} rounded-lg flex items-center justify-center`}>
+                <Icon className={`w-4 h-4 ${card.iconColor}`} />
               </div>
-              <span className={`text-xs font-medium ${card.badgeColor}`}>
+              <span className={`text-[10px] font-medium ${card.badgeColor}`}>
                 {card.badge}
               </span>
             </div>
-            <h3 className="text-2xl font-bold mb-1">
-              {isLoading ? '...' : card.value.toLocaleString()}
+            <h3 className="text-xl font-bold mb-0.5">
+              {isLoading ? '...' : (card as any).isString ? card.value : (card.value as number).toLocaleString()}
             </h3>
-            <p className="text-xs text-[var(--text-secondary)]">{card.title}</p>
+            <p className="text-[11px] text-[var(--text-secondary)]">{card.title}</p>
           </div>
         );
       })}

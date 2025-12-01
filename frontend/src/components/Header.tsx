@@ -21,7 +21,7 @@
 
 'use client';
 import Link from 'next/link';
-import { Upload, Menu, User } from 'lucide-react';
+import { Upload, Menu, User, Shield, Video, Heart, Clock, Settings, LogOut } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { AuthModal } from './AuthModal';
 import { NotificationDropdown } from './NotificationDropdown';
@@ -131,7 +131,7 @@ export function Header() {
                         onClick={() => setProfileMenuOpen(false)}
                         className="flex items-center gap-3 px-4 py-2.5 hover:bg-[var(--bg-hover)] transition-colors"
                       >
-                        <span className="text-lg">⚡</span>
+                        <Shield className="w-4 h-4 text-[var(--accent-primary)]" />
                         <span className="text-sm font-medium">Admin Dashboard</span>
                       </Link>
                     )}
@@ -143,7 +143,7 @@ export function Header() {
                         onClick={() => setProfileMenuOpen(false)}
                         className="flex items-center gap-3 px-4 py-2.5 hover:bg-[var(--bg-hover)] transition-colors bg-gradient-to-r from-[var(--accent-primary)]/10 to-transparent border-l-2 border-[var(--accent-primary)]"
                       >
-                        <span className="text-lg">🎬</span>
+                        <Video className="w-4 h-4 text-[var(--accent-primary)]" />
                         <span className="text-sm font-semibold text-[var(--accent-primary)]">Become a Creator</span>
                       </Link>
                     )}
@@ -155,7 +155,7 @@ export function Header() {
                         onClick={() => setProfileMenuOpen(false)}
                         className="flex items-center gap-3 px-4 py-2.5 hover:bg-[var(--bg-hover)] transition-colors"
                       >
-                        <span className="text-lg">🎬</span>
+                        <Video className="w-4 h-4 text-[var(--accent-primary)]" />
                         <span className="text-sm font-medium">Creator Dashboard</span>
                       </Link>
                     )}
@@ -173,7 +173,7 @@ export function Header() {
                       onClick={() => setProfileMenuOpen(false)}
                       className="flex items-center gap-3 px-4 py-2.5 hover:bg-[var(--bg-hover)] transition-colors"
                     >
-                      <span className="text-lg">❤️</span>
+                      <Heart className="w-4 h-4" />
                       <span className="text-sm">Favorites</span>
                     </Link>
                     <Link
@@ -181,7 +181,7 @@ export function Header() {
                       onClick={() => setProfileMenuOpen(false)}
                       className="flex items-center gap-3 px-4 py-2.5 hover:bg-[var(--bg-hover)] transition-colors"
                     >
-                      <span className="text-lg">🕐</span>
+                      <Clock className="w-4 h-4" />
                       <span className="text-sm">Watch History</span>
                     </Link>
                     <Link
@@ -189,7 +189,7 @@ export function Header() {
                       onClick={() => setProfileMenuOpen(false)}
                       className="flex items-center gap-3 px-4 py-2.5 hover:bg-[var(--bg-hover)] transition-colors"
                     >
-                      <span className="text-lg">⚙️</span>
+                      <Settings className="w-4 h-4" />
                       <span className="text-sm">Settings</span>
                     </Link>
                   </div>
@@ -203,7 +203,7 @@ export function Header() {
                       }}
                       className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-[var(--bg-hover)] transition-colors text-left"
                     >
-                      <span className="text-lg">🚪</span>
+                      <LogOut className="w-4 h-4" />
                       <span className="text-sm font-medium">Logout</span>
                     </button>
                   </div>

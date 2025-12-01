@@ -262,7 +262,7 @@ export default function CategoryPage() {
               <VideoCard 
                 key={video.id} 
                 {...video}
-                creator={video.creator?.username}
+                
               />
             ))}
           </div>

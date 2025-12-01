@@ -299,4 +299,27 @@ export class VideoController {
       videoId: id,
     };
   }
+
+  @Post(':id/view')
+  @ApiOperation({ summary: 'Track video view (works for guests too)' })
+  @ApiResponse({ status: 200, description: 'View tracked' })
+  @Throttle({ default: { limit: 10, ttl: 60000 } }) // Rate limit: 10 views per minute per IP
+  async trackView(@Param('id') id: string) {
+    try {
+      // Increment views directly in repository (no auth required)
+      const { IncrementViewsCommand } = await import('../../../application/commands/increment-views/increment-views.command');
+      await this.commandBus.execute(new IncrementViewsCommand(id));
+      
+      return { 
+        message: 'View tracked successfully',
+        videoId: id,
+      };
+    } catch (error: any) {
+      // Silent fail - view tracking is not critical
+      return { 
+        message: 'View tracking skipped',
+        videoId: id,
+      };
+    }
+  }
 }

@@ -213,7 +213,7 @@ export default function TagPage() {
               <VideoCard
                 key={video.id}
                 {...video}
-                creator={video.creator?.username}
+                
               />
             ))}
           </div>

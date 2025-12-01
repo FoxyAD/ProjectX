@@ -91,15 +91,31 @@ export function VideoCard({
     // Start preview after 500ms hover (faster)
     hoverTimerRef.current = setTimeout(async () => {
       if (videoRef.current && hlsUrl) {
-        // Use Shaka Player (already installed)
+        // Use Shaka Player v4.16+ API
         if (typeof window !== 'undefined') {
           const shakaModule = await import('shaka-player/dist/shaka-player.ui');
           const shaka = shakaModule as any;
           
           if (shaka.Player.isBrowserSupported()) {
-            const player = new shaka.Player(videoRef.current);
+            // v4.16+ API: Create player without video element, then attach
+            const player = new shaka.Player();
             
             try {
+              // Attach to video element first (required in v4.16+)
+              await player.attach(videoRef.current);
+              
+              // Configure for fast preview (low buffer, quick start)
+              player.configure({
+                streaming: {
+                  bufferingGoal: 2,
+                  rebufferingGoal: 0.5,
+                },
+                abr: {
+                  enabled: true,
+                  defaultBandwidthEstimate: 500000, // Start with 480p for preview
+                },
+              });
+              
               await player.load(hlsUrl);
               await videoRef.current.play();
               setIsPlaying(true);
@@ -108,6 +124,8 @@ export function VideoCard({
               (videoRef.current as any).__shakaPlayer = player;
             } catch (error) {
               console.error('Preview load error:', error);
+              // Cleanup on error
+              player.destroy().catch(() => {});
             }
           }
         }

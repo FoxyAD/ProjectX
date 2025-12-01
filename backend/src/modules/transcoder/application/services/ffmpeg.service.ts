@@ -275,7 +275,7 @@ export class FFmpegService {
     return new Promise((resolve, reject) => {
       ffmpeg(sourceVideo)
         .screenshots({
-          timestamps: ['10%'],
+          timestamps: ['30%'],  // 30% to avoid intro remnants and get better content
           filename: 'thumbnail.jpg',
           folder: path.dirname(outputPath),
           size: '1280x720',

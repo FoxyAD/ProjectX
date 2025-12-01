@@ -9,12 +9,14 @@
  * Reference: Clean Architecture - dependency injection
  */
 
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { VideoModule } from '../video/video.module';
+import { StorageModule } from '../storage/storage.module';
 
 // Infrastructure
 import { UserOrmEntity } from './infrastructure/persistence/typeorm/entities/user.orm-entity';
@@ -112,6 +114,8 @@ const EventHandlers: never[] = []; // No event handlers yet
   imports: [
     CqrsModule,
     PassportModule,
+    forwardRef(() => VideoModule), // For VIDEO_REPOSITORY access in TrackVideoViewHandler
+    StorageModule, // For avatar upload to MinIO
     TypeOrmModule.forFeature([UserOrmEntity, UserSettingsOrmEntity, WatchHistoryOrmEntity, FavoriteOrmEntity, SubscriptionOrmEntity, CreatorApplicationOrmEntity, VideoOrmEntity]),
     JwtModule.registerAsync({
       imports: [ConfigModule],

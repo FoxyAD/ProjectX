@@ -25,7 +25,7 @@ import { AttachCategoriesCommand } from '../../../video/application/commands/att
 import { CreateTranscodeJobCommand } from '../../../transcoder/application/commands/create-transcode-job/create-transcode-job.command';
 
 @Processor('grab-jobs', {
-  concurrency: 2, // Process 2 jobs at a time
+  concurrency: 1, // Process 1 job at a time to avoid race conditions
 })
 export class GrabberProcessor extends WorkerHost {
   private readonly logger = new Logger(GrabberProcessor.name);
@@ -55,13 +55,19 @@ export class GrabberProcessor extends WorkerHost {
         throw new Error(`Grab job ${jobId} not found`);
       }
 
-      // 2. Start download
-      grabJob.startDownload();
-      await this.grabJobRepository.save(grabJob);
-      this.logger.log(`Download started for: ${grabJob.sourceUrl.value}`);
+      // 2. Start download (skip if already downloading - handles retry race condition)
+      if (grabJob.status.isPending()) {
+        grabJob.startDownload();
+        await this.grabJobRepository.save(grabJob);
+        this.logger.log(`Download started for: ${grabJob.sourceUrl.value}`);
+      } else if (grabJob.status.isDownloading()) {
+        this.logger.log(`Job already downloading, continuing: ${grabJob.sourceUrl.value}`);
+      } else {
+        throw new Error(`Cannot process job in ${grabJob.status.value} status`);
+      }
 
-      // 3. Download and upload video
-      const result = await this.videoExtractor.downloadAndUpload(
+      // 3. Download video to LOCAL storage (NO MinIO upload yet)
+      const result = await this.videoExtractor.downloadAndSaveLocally(
         grabJob.sourceUrl.value,
         jobId,
       );
@@ -73,7 +79,7 @@ export class GrabberProcessor extends WorkerHost {
         result.metadata.duration,
       );
       await this.grabJobRepository.save(grabJob);
-      this.logger.log(`Download completed: ${result.publicUrl}`);
+      this.logger.log(`✅ Download completed to LOCAL: ${result.localPath}`);
 
       // 4.5. Check for duplicates
       try {
@@ -145,25 +151,14 @@ export class GrabberProcessor extends WorkerHost {
       grabJob.markAsCompleted(video.id.value);
       await this.grabJobRepository.save(grabJob);
 
-      // 7. AUTO-DETECT INTRO/OUTRO
-      // Reference: User requirement - auto detect intro/outro after grab
-      // Pass storage path so detection can work before transcoding
+      // 7. AUTO-DETECT INTRO/OUTRO on LOCAL file
+      // File is already at result.localPath (e.g., /app/storage/originals/{jobId}/{file})
       try {
         this.logger.log(`Auto-detecting intro/outro for video: ${video.id.value}`);
-        
-        // CRITICAL FIX: Normalize path correctly (remove ./ prefix)
-        const basePath = process.env.STORAGE_LOCAL_PATH || './storage';
-        let normalizedBasePath = basePath;
-        if (normalizedBasePath.startsWith('./')) {
-          normalizedBasePath = normalizedBasePath.substring(2);
-        }
-        const absolutePath = normalizedBasePath.startsWith('/') ? normalizedBasePath : `/app/${normalizedBasePath}`;
-        const fullVideoPath = `${absolutePath}/${result.storagePath}`;
-        
-        this.logger.log(`🔍 Intro/outro detection path: ${fullVideoPath}`);
+        this.logger.log(`🔍 Using LOCAL file: ${result.localPath}`);
         
         await this.commandBus.execute(
-          new DetectIntroOutroCommand(video.id.value, fullVideoPath)
+          new DetectIntroOutroCommand(video.id.value, result.localPath)
         );
         this.logger.log(`✅ Intro/outro detection completed for: ${video.id.value}`);
       } catch (detectionError) {

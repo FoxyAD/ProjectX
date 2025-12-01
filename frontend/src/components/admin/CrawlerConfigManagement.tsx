@@ -33,6 +33,8 @@ const SITES = [
 ];
 
 const CRON_PRESETS = [
+  { value: '0 */1 * * *', label: 'Every 1 hour' },
+  { value: '0 */2 * * *', label: 'Every 2 hours' },
   { value: '0 */6 * * *', label: 'Every 6 hours' },
   { value: '0 */12 * * *', label: 'Every 12 hours' },
   { value: '0 0 * * *', label: 'Daily at midnight' },

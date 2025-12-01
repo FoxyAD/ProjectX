@@ -1,0 +1,144 @@
+# ===================================
+# Velled Platform - Production Docker Compose
+# ===================================
+# Usage: docker compose -f docker-compose.prod.yml up -d
+# 
+# Prerequisites:
+# 1. Copy .env.production.example to .env.production and fill in values
+# 2. Ensure SSL certificates are in place (for nginx)
+# 3. Configure external storage (MinIO/S3) credentials
+
+services:
+  # PostgreSQL 16 - Primary Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: velled-postgres
+    restart: always
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+      POSTGRES_DB: ${DB_DATABASE:-velled_prod}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/scripts/seed-production.sql:/docker-entrypoint-initdb.d/seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-postgres}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - velled-network
+  # Redis 7 - Cache & Queue Backend
+  redis:
+    image: redis:7-alpine
+    container_name: velled-redis
+    restart: always
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:-redis_prod_password}
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-redis_prod_password}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - velled-network
+  # Backend API (NestJS 11 - Production)
+  backend:
+    build:
+      context: ./backend
+      target: production
+    image: velled-backend:${VERSION:-latest}
+    container_name: velled-backend
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      NODE_OPTIONS: '--max-old-space-size=3072'
+      # Database
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USERNAME: ${DB_USERNAME:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+      DB_DATABASE: ${DB_DATABASE:-velled_prod}
+      DB_SYNCHRONIZE: ${DB_SYNCHRONIZE:-false}
+      # Redis
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-redis_prod_password}
+      # JWT
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
+      JWT_EXPIRATION: ${JWT_EXPIRATION:-15m}
+      JWT_REFRESH_EXPIRATION: ${JWT_REFRESH_EXPIRATION:-7d}
+      # Storage
+      STORAGE_DEFAULT: ${STORAGE_DEFAULT:-minio}
+      STORAGE_MINIO_ENDPOINT: ${STORAGE_MINIO_ENDPOINT:-minio}
+      STORAGE_MINIO_PORT: ${STORAGE_MINIO_PORT:-9000}
+      STORAGE_MINIO_ACCESS_KEY: ${STORAGE_MINIO_ACCESS_KEY}
+      STORAGE_MINIO_SECRET_KEY: ${STORAGE_MINIO_SECRET_KEY}
+      STORAGE_MINIO_BUCKET: ${STORAGE_MINIO_BUCKET:-velled-videos}
+      STORAGE_MINIO_USE_SSL: ${STORAGE_MINIO_USE_SSL:-false}
+      STORAGE_PUBLIC_URL: ${STORAGE_PUBLIC_URL:-http://localhost:9000}
+      # App
+      APP_URL: ${APP_URL:-https://velled.com}
+      API_URL: ${API_URL:-https://api.velled.com}
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://velled.com,https://www.velled.com}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - velled-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Frontend (Next.js 15 - Production)
+  frontend:
+    build:
+      context: ./frontend
+      target: production
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://api.velled.com/api/v1}
+        NEXT_PUBLIC_GA_ID: ${NEXT_PUBLIC_GA_ID:-}
+        NEXT_PUBLIC_SENTRY_DSN: ${NEXT_PUBLIC_SENTRY_DSN:-}
+    image: velled-frontend:${VERSION:-latest}
+    container_name: velled-frontend
+    restart: always
+    ports:
+      - "3001:3000"
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://api.velled.com/api/v1}
+    depends_on:
+      - backend
+    networks:
+      - velled-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  # MinIO este EXTERN la 162.246.23.119:9000 - NU rulează local
+  # Nginx este gestionat de FastPanel - NU rulează în Docker
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+
+networks:
+  velled-network:
+    driver: bridge
