@@ -11,7 +11,8 @@ export default function NewPage() {
       const { data } = await api.get('/videos', {
         params: { limit: 40, offset: 0 }
       });
-      return data;
+      // Handle paginated response
+      return Array.isArray(data) ? data : (data?.videos || []);
     },
   });
 

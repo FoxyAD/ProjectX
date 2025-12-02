@@ -16,7 +16,8 @@ export default function TrendingPage() {
       const { data } = await api.get('/videos', {
         params: { limit: 100, offset: 0 }
       });
-      return data || [];
+      // Handle paginated response
+      return Array.isArray(data) ? data : (data?.videos || []);
     },
   });
 

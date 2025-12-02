@@ -11,8 +11,10 @@ export default function TopPage() {
       const { data } = await api.get('/videos', {
         params: { limit: 40, offset: 0 }
       });
+      // Handle paginated response
+      const videoList = Array.isArray(data) ? data : (data?.videos || []);
       // Client-side sort by likes (highest rated first)
-      return (data || []).sort((a: any, b: any) => (b.likesCount || 0) - (a.likesCount || 0));
+      return videoList.sort((a: any, b: any) => (b.likesCount || 0) - (a.likesCount || 0));
     },
   });
 
