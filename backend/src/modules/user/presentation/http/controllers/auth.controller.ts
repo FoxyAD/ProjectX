@@ -31,6 +31,8 @@ const COOKIE_OPTIONS = {
   secure: process.env.NODE_ENV === 'production', // HTTPS only in production
   sameSite: 'lax' as const, // CSRF protection
   path: '/',
+  // Domain for cross-subdomain cookies (api.velled.com -> velled.com)
+  domain: process.env.NODE_ENV === 'production' ? '.velled.com' : undefined,
 };
 
 const ACCESS_TOKEN_COOKIE = 'accessToken';

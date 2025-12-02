@@ -48,21 +48,23 @@ export class AutoGrabberScheduler {
         if (!config.nextCrawlAt || config.nextCrawlAt <= now) {
           this.logger.log(`🚀 Triggering crawler: ${config.id} (${config.site} - ${config.categoryUrl})`);
 
-          try {
-            // Execute auto-grabber
-            await this.commandBus.execute(new RunAutoGrabberCommand(config.id));
+          // Calculate next run time BEFORE starting (prevents re-triggering)
+          const nextRun = this.calculateNextRun(config.cronSchedule);
+          config.setNextCrawl(nextRun);
+          await this.configRepository.save(config);
 
-            // Calculate next run time based on cron schedule
-            const nextRun = this.calculateNextRun(config.cronSchedule);
-            config.setNextCrawl(nextRun);
-            await this.configRepository.save(config);
+          // Execute auto-grabber in background (non-blocking)
+          // This prevents the scheduler from blocking the event loop
+          this.commandBus.execute(new RunAutoGrabberCommand(config.id))
+            .then(() => {
+              this.logger.log(`✅ Crawler ${config.id} completed. Next run: ${nextRun.toISOString()}`);
+            })
+            .catch((error) => {
+              this.logger.error(`Failed to run crawler ${config.id}:`, error);
+            });
 
-            this.logger.log(`✅ Crawler completed. Next run: ${nextRun.toISOString()}`);
+          this.logger.log(`📤 Crawler ${config.id} started in background`);
 
-          } catch (error) {
-            this.logger.error(`Failed to run crawler ${config.id}:`, error);
-            // Continue with next config
-          }
         } else {
           this.logger.debug(`Skipping ${config.id} - next run at ${config.nextCrawlAt.toISOString()}`);
         }
