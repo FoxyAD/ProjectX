@@ -5,9 +5,10 @@
  * Business logic per CODING_STANDARDS.md
  * 
  * Accepts category SLUGS (e.g., 'amateur', 'milf') and converts them to IDs
+ * Updates video count in categories via UpdateVideoCategoryCountCommand
  */
 
-import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
+import { CommandHandler, ICommandHandler, CommandBus } from '@nestjs/cqrs';
 import { Logger, Inject } from '@nestjs/common';
 import { AttachCategoriesCommand } from './attach-categories.command';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -15,6 +16,7 @@ import { Repository } from 'typeorm';
 import { VideoCategoryOrmEntity } from '../../../infrastructure/persistence/typeorm/entities/video-category.orm-entity';
 import { ICategoryRepository, CATEGORY_REPOSITORY } from '../../../../category/domain/repositories/category.repository.interface';
 import { CategorySlug } from '../../../../category/domain/value-objects/category-slug.vo';
+import { UpdateVideoCategoryCountCommand } from '../../../../category/application/commands/update-video-count/update-video-count.command';
 
 @CommandHandler(AttachCategoriesCommand)
 export class AttachCategoriesHandler implements ICommandHandler<AttachCategoriesCommand, void> {
@@ -25,6 +27,7 @@ export class AttachCategoriesHandler implements ICommandHandler<AttachCategories
     private readonly videoCategoriesRepository: Repository<VideoCategoryOrmEntity>,
     @Inject(CATEGORY_REPOSITORY)
     private readonly categoryRepository: ICategoryRepository,
+    private readonly commandBus: CommandBus,
   ) {}
 
   async execute(command: AttachCategoriesCommand): Promise<void> {
@@ -81,6 +84,12 @@ export class AttachCategoriesHandler implements ICommandHandler<AttachCategories
         .execute();
 
       this.logger.log(`✅ Attached ${categoryIds.length} categories to video ${command.videoId}`);
+
+      // Update video count for each category (fire-and-forget, non-blocking)
+      for (const categoryId of categoryIds) {
+        this.commandBus.execute(new UpdateVideoCategoryCountCommand(categoryId, 1))
+          .catch(err => this.logger.warn(`Failed to update video count for category ${categoryId}:`, err));
+      }
     } catch (error) {
       this.logger.error(`Failed to attach categories to video ${command.videoId}:`, error);
       throw error;

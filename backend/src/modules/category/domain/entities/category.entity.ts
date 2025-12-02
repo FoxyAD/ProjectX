@@ -82,20 +82,20 @@ export class Category {
 
   /**
    * Increment video count when video is added to category
+   * @param count - Number to increment by (default: 1)
    */
-  public incrementVideoCount(): void {
-    this.props.videoCount += 1;
+  public incrementVideoCount(count: number = 1): void {
+    this.props.videoCount += count;
     this.props.updatedAt = new Date();
   }
 
   /**
    * Decrement video count when video is removed from category
+   * @param count - Number to decrement by (default: 1)
    */
-  public decrementVideoCount(): void {
-    if (this.props.videoCount > 0) {
-      this.props.videoCount -= 1;
-      this.props.updatedAt = new Date();
-    }
+  public decrementVideoCount(count: number = 1): void {
+    this.props.videoCount = Math.max(0, this.props.videoCount - count);
+    this.props.updatedAt = new Date();
   }
 
   /**

@@ -59,9 +59,8 @@ export function useAuth() {
     onSuccess: (data) => {
       authLogger.info('Login successful', { userId: data.user.id });
       
-      // Store tokens
-      localStorage.setItem('accessToken', data.accessToken);
-      localStorage.setItem('refreshToken', data.refreshToken);
+      // Tokens are now stored in httpOnly cookies by the backend
+      // per SECURITY_PLAN.md line 8 - no localStorage for tokens
       
       // Update auth state
       setUser(data.user);
@@ -90,9 +89,8 @@ export function useAuth() {
     onSuccess: (data) => {
       authLogger.info('Registration successful', { userId: data.user.id });
       
-      // Store tokens
-      localStorage.setItem('accessToken', data.accessToken);
-      localStorage.setItem('refreshToken', data.refreshToken);
+      // Tokens are now stored in httpOnly cookies by the backend
+      // per SECURITY_PLAN.md line 8 - no localStorage for tokens
       
       // Update auth state
       setUser(data.user);
@@ -107,9 +105,14 @@ export function useAuth() {
     },
   });
 
-  // Logout function
-  const logout = () => {
+  // Logout function - calls backend to clear httpOnly cookies
+  const logout = async () => {
     authLogger.info('User logout', { userId: user?.id });
+    try {
+      await api.post('/auth/logout');
+    } catch (error) {
+      authLogger.warn('Logout API call failed, clearing local state anyway');
+    }
     storeLogout();
   };
 

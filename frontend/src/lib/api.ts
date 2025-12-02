@@ -30,12 +30,10 @@ export const api = axios.create({
 });
 
 // Request interceptor
+// Note: Tokens are now in httpOnly cookies per SECURITY_PLAN.md line 8
+// Cookies are sent automatically with withCredentials: true
 api.interceptors.request.use(
   (config) => {
-    const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null;
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
     apiLogger.debug(`${config.method?.toUpperCase()} ${config.url}`, {
       params: config.params,
     });
@@ -67,10 +65,9 @@ api.interceptors.response.use(
     });
 
     if (status === 401) {
-      apiLogger.warn('Unauthorized - clearing token');
-      if (typeof window !== 'undefined') {
-        localStorage.removeItem('accessToken');
-      }
+      apiLogger.warn('Unauthorized - session expired');
+      // Token is in httpOnly cookie, will be cleared by backend on logout
+      // or will expire naturally
     }
     return Promise.reject(error);
   }

@@ -35,10 +35,8 @@ export const useAuthStore = create<AuthStore>((set) => ({
   setUser: (user) => set({ user, isAuthenticated: !!user }),
   
   logout: () => {
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem('accessToken');
-      localStorage.removeItem('refreshToken');
-    }
+    // Tokens are in httpOnly cookies, cleared by backend /auth/logout endpoint
+    // per SECURITY_PLAN.md line 8
     set({ user: null, isAuthenticated: false });
     window.location.href = '/';
   },

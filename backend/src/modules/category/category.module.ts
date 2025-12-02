@@ -28,6 +28,7 @@ import { GetCategoryBySlugHandler } from './application/queries/get-category-by-
 // Tag Command Handlers
 import { CreateTagHandler } from './application/commands/create-tag/create-tag.handler';
 import { DeleteTagHandler } from './application/commands/delete-tag/delete-tag.handler';
+import { UpdateVideoCategoryCountHandler } from './application/commands/update-video-count/update-video-count.handler';
 
 // Tag Query Handlers
 import { GetAllTagsHandler } from './application/queries/get-all-tags/get-all-tags.handler';
@@ -38,6 +39,7 @@ const CommandHandlers = [
   CreateCategoryHandler,
   UpdateCategoryHandler,
   DeleteCategoryHandler,
+  UpdateVideoCategoryCountHandler,
   // Tag
   CreateTagHandler,
   DeleteTagHandler,
