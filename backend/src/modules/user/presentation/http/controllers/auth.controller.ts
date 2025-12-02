@@ -144,7 +144,7 @@ export class AuthController {
   @ApiResponse({ status: 401, description: 'Invalid refresh token' })
   async refresh(
     @Req() req: Request,
-    @Res({ passthrough: true }) res: Response,
+    @Res({ passthrough: true }) _res: Response,
   ) {
     const refreshToken = req.cookies?.[REFRESH_TOKEN_COOKIE];
     
@@ -152,14 +152,10 @@ export class AuthController {
       throw new HttpException('No refresh token provided', HttpStatus.UNAUTHORIZED);
     }
     
-    try {
-      // TODO: Implement refresh token validation and new token generation
-      // For now, this is a placeholder - will be implemented with RefreshTokenCommand
-      throw new HttpException('Refresh token endpoint not yet implemented', HttpStatus.NOT_IMPLEMENTED);
-    } catch (error: any) {
-      this.logger.warn('⚠️ Token refresh failed');
-      throw new HttpException('Invalid refresh token', HttpStatus.UNAUTHORIZED);
-    }
+    // TODO: Implement refresh token validation and new token generation
+    // For now, this is a placeholder - will be implemented with RefreshTokenCommand
+    this.logger.warn('⚠️ Token refresh not yet implemented');
+    throw new HttpException('Refresh token endpoint not yet implemented', HttpStatus.NOT_IMPLEMENTED);
   }
 
   @Get('me')
