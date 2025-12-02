@@ -204,6 +204,9 @@ export class FFmpegService {
 
   /**
    * Transcode single quality variant
+   * 
+   * CPU LIMITING: Uses -threads to limit CPU usage per MASTER-PLAN.md
+   * Default: 2 threads per transcode (configurable via FFMPEG_THREADS env)
    */
   private async transcodeQuality(
     sourceVideo: string,
@@ -214,11 +217,17 @@ export class FFmpegService {
     await fs.mkdir(qualityDir, { recursive: true });
 
     const playlistPath = path.join(qualityDir, 'playlist.m3u8');
+    
+    // CPU limiting: use max 2 threads by default (prevents 100% CPU usage)
+    const maxThreads = process.env.FFMPEG_THREADS || '2';
+    this.logger.log(`🔧 Using ${maxThreads} threads for transcoding ${quality.value}`);
 
     return new Promise((resolve, reject) => {
       ffmpeg(sourceVideo)
         .outputOptions([
+          `-threads ${maxThreads}`,  // LIMIT CPU USAGE
           '-c:v libx264',
+          '-preset medium',          // Balance between speed and compression
           '-c:a aac',
           `-b:v ${quality.bitrate}k`,
           '-b:a 128k',

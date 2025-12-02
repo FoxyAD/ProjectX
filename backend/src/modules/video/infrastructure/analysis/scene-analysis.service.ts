@@ -157,6 +157,12 @@ export class SceneAnalysisService {
    * - Look for sustained scene change after black frames
    * - Outro typically starts in last 10% of video
    * - Credits often have different visual patterns
+   * 
+   * SOURCES HANDLED:
+   * - Pornhub: Usually has 5s intro with logo
+   * - xHamster: Often has logo overlay, no clear intro break
+   * - xVideos: Similar to Pornhub
+   * - Brazzers/Studios: 10-15s intros with studio logos
    */
   private analyzePatterns(
     blackFrames: number[],
@@ -176,55 +182,91 @@ export class SceneAnalysisService {
       confidence += 20;
     }
 
-    // Find first major scene change after 5 seconds but before 90 seconds
-    const introSceneChanges = sceneChanges.filter(t => t > 5 && t < 90);
+    // Find first major scene change after 3 seconds but before 60 seconds
+    // Reduced from 5s to 3s to catch shorter intros (xHamster often has 3-4s intros)
+    const introSceneChanges = sceneChanges.filter(t => t > 3 && t < 60);
+    
     if (introSceneChanges.length > 0) {
-      // Intro likely ends at first major scene change
-      introEnd = Math.round(introSceneChanges[0]);
+      // Look for cluster of scene changes (indicates transition from intro to content)
+      // If multiple scene changes happen close together, use the last one in the cluster
+      let bestIntroEnd = introSceneChanges[0];
+      
+      for (let i = 1; i < Math.min(introSceneChanges.length, 5); i++) {
+        const gap = introSceneChanges[i] - introSceneChanges[i - 1];
+        if (gap < 3) {
+          // Scene changes within 3 seconds of each other = part of same transition
+          bestIntroEnd = introSceneChanges[i];
+        } else {
+          break; // Gap too large, stop looking
+        }
+      }
+      
+      introEnd = Math.round(bestIntroEnd);
       confidence += 30;
+      this.logger.log(`Detected intro end at ${introEnd}s (scene change cluster)`);
     } else if (blackFrames.length > 0) {
-      // Fallback: use last black frame in first minute as intro end
-      const introBlackFrames = blackFrames.filter(t => t > 0 && t < 60);
+      // Fallback: use last black frame in first 30 seconds as intro end
+      const introBlackFrames = blackFrames.filter(t => t > 0 && t < 30);
       if (introBlackFrames.length > 0) {
         introEnd = Math.round(introBlackFrames[introBlackFrames.length - 1] + 1);
         confidence += 20;
+        this.logger.log(`Detected intro end at ${introEnd}s (black frame)`);
       }
     }
     
-    // DEFAULT FALLBACK: If no intro detected, assume first 5 seconds
-    // This handles videos with logo overlays (Pornhub, Brazzers, etc.)
+    // DEFAULT FALLBACK: If no intro detected, use source-specific defaults
+    // Most adult sites have 3-5 second intros with logo overlays
     if (!introEnd && duration > 10) {
-      introEnd = 5;
-      confidence += 15;
-      this.logger.warn(`No intro pattern detected, using default: 5s`);
+      // Default: 3 seconds (covers xHamster, xVideos logo overlays)
+      introEnd = 3;
+      confidence += 10;
+      this.logger.warn(`No intro pattern detected, using default: ${introEnd}s`);
     }
 
     // OUTRO DETECTION
-    // Outro typically starts in last 10% of video
-    const outroThreshold = duration * 0.9;
+    // Outro typically starts in last 10% of video, but minimum 10 seconds from end
+    const outroThreshold = Math.max(duration - 30, duration * 0.9);
     const lateBlackFrames = blackFrames.filter(t => t > outroThreshold);
     
     if (lateBlackFrames.length > 0) {
       outroStart = Math.round(lateBlackFrames[0]);
       confidence += 30;
-    } else if (duration > 20) {
-      // DEFAULT FALLBACK: Last 10 seconds for outro
-      outroStart = Math.round(duration - 10);
+      this.logger.log(`Detected outro start at ${outroStart}s (black frame)`);
+    } else if (duration > 30) {
+      // DEFAULT FALLBACK: Last 5 seconds for outro (most sites have short outros)
+      outroStart = Math.round(duration - 5);
       confidence += 15;
-      this.logger.warn(`No outro pattern detected, using default: last 10s`);
-    } else {
-      // For short videos, use last 5% as outro
-      outroStart = Math.round(duration * 0.95);
+      this.logger.warn(`No outro pattern detected, using default: last 5s`);
+    } else if (duration > 10) {
+      // For short videos (10-30s), use last 2 seconds
+      outroStart = Math.round(duration - 2);
       confidence += 10;
+    } else {
+      // Very short videos: no outro trimming
+      outroStart = Math.round(duration);
+      confidence += 5;
+    }
+
+    // Sanity checks
+    if (introEnd && outroStart && introEnd >= outroStart) {
+      // Intro can't be longer than content - reset to defaults
+      this.logger.warn(`Invalid detection: intro (${introEnd}s) >= outro (${outroStart}s), resetting`);
+      introEnd = Math.min(3, duration * 0.1);
+      outroStart = Math.max(duration - 5, duration * 0.9);
+      confidence = 10;
     }
 
     // Adjust confidence based on video length
     // Longer videos are easier to detect patterns
     if (duration > 600) { // 10+ minutes
       confidence = Math.min(100, confidence + 10);
+    } else if (duration < 60) { // < 1 minute
+      confidence = Math.max(0, confidence - 30);
     } else if (duration < 180) { // < 3 minutes
-      confidence = Math.max(0, confidence - 20);
+      confidence = Math.max(0, confidence - 15);
     }
+
+    this.logger.log(`Final detection: intro=${introEnd}s, outro=${outroStart}s, confidence=${confidence}%`);
 
     return {
       introStart,
