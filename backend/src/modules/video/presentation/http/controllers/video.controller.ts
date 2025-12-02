@@ -22,6 +22,7 @@ import {
   HttpException,
   HttpStatus,
   Req,
+  Logger,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
@@ -39,12 +40,13 @@ import { SearchVideosQuery } from '../../../application/queries/search-videos.qu
 import { GetRelatedVideosQuery } from '../../../application/queries/get-related-videos/get-related-videos.query';
 import { GetRelatedVideosDto } from '../dto/get-related-videos.dto';
 import { DeleteVideoCommand } from '../../../application/commands/delete-video/delete-video.command';
+import { GetCategoryBySlugQuery } from '../../../../category/application/queries/get-category-by-slug/get-category-by-slug.query';
 
 @ApiTags('videos')
 @Controller('videos')
 @Throttle({ default: { limit: 100, ttl: 60000 } }) // SECURITY_PLAN.md line 70
 export class VideoController {
-  // Logger removed - not used
+  private readonly logger = new Logger(VideoController.name);
 
   constructor(
     private readonly commandBus: CommandBus,
@@ -82,17 +84,21 @@ export class VideoController {
   async listVideos(
     @Query('limit') limit: string = '20',
     @Query('offset') offset: string = '0',
+    @Query('page') page?: string,
     @Query('search') searchTerm?: string,
     @Query('categoryId') categoryId?: string,
+    @Query('category') categorySlug?: string, // Support category slug from frontend
     @Query('resolution') resolution?: string,
     @Query('minDuration') minDuration?: string,
     @Query('maxDuration') maxDuration?: string,
     @Query('uploadedAfter') uploadedAfter?: string,
     @Query('sortBy') sortBy?: 'views' | 'date' | 'title',
+    @Query('sort') sort?: string, // Frontend sends 'sort' instead of 'sortBy'
     @Query('sortOrder') sortOrder?: 'ASC' | 'DESC',
   ) {
     const limitNum = Math.min(parseInt(limit, 10) || 20, 100);
-    const offsetNum = parseInt(offset, 10) || 0;
+    const pageNum = page ? parseInt(page, 10) : undefined;
+    const offsetNum = pageNum ? (pageNum - 1) * limitNum : (parseInt(offset, 10) || 0);
 
     // Parse duration filters
     const minDurationNum = minDuration ? parseInt(minDuration, 10) : undefined;
@@ -101,17 +107,46 @@ export class VideoController {
     // Parse date filter
     const uploadedAfterDate = uploadedAfter ? new Date(uploadedAfter) : undefined;
 
+    // Resolve category slug to ID if provided
+    let resolvedCategoryId = categoryId;
+    if (!resolvedCategoryId && categorySlug) {
+      try {
+        const category = await this.queryBus.execute(new GetCategoryBySlugQuery(categorySlug));
+        resolvedCategoryId = category.id;
+        this.logger.log(`Resolved category slug '${categorySlug}' to ID: ${resolvedCategoryId}`);
+      } catch (error) {
+        this.logger.warn(`Category slug '${categorySlug}' not found`);
+        // Return empty result if category not found
+        return { videos: [], total: 0, page: 1, limit: limitNum, totalPages: 0 };
+      }
+    }
+
+    // Map frontend 'sort' param to sortBy
+    let resolvedSortBy = sortBy;
+    if (!resolvedSortBy && sort) {
+      const sortMap: Record<string, 'views' | 'date' | 'title'> = {
+        'latest': 'date',
+        'popular': 'views',
+        'trending': 'views',
+        'top-rated': 'views',
+        'views': 'views',
+        'date': 'date',
+        'title': 'title',
+      };
+      resolvedSortBy = sortMap[sort] || 'date';
+    }
+
     // CQRS Pattern: Use QueryBus with all filtering parameters
     const query = new SearchVideosQuery(
       searchTerm,
-      categoryId,
+      resolvedCategoryId,
       undefined, // tagIds (not used in basic filtering)
       'ready', // Only show ready videos
       resolution,
       minDurationNum,
       maxDurationNum,
       uploadedAfterDate,
-      sortBy,
+      resolvedSortBy,
       sortOrder,
       Math.floor(offsetNum / limitNum) + 1, // page
       limitNum, // limit
@@ -119,8 +154,8 @@ export class VideoController {
     
     const result = await this.queryBus.execute(query);
     
-    // Return videos with creator field (already mapped in handler)
-    return result.videos;
+    // Return full result with pagination info for frontend
+    return result;
   }
 
   @Get(':id')
