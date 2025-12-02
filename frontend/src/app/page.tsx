@@ -70,8 +70,9 @@ export default function HomePage() {
     queryKey: ['videos', 'homepage', activeFilter],
     queryFn: async () => {
       const params = getFilterParams();
-      const { data } = await api.get<Video[]>('/videos', { params });
-      return data;
+      const { data } = await api.get('/videos', { params });
+      // Handle both array response and paginated response
+      return Array.isArray(data) ? data : (data.videos || []);
     },
   });
 
