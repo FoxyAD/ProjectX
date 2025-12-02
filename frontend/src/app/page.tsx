@@ -132,8 +132,17 @@ export default function HomePage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
             {videos.map((video) => (
               <VideoCard 
-                key={video.id} 
-                {...video} 
+                key={video.id}
+                id={video.id}
+                title={video.title}
+                thumbnailUrl={video.thumbnailUrl}
+                duration={video.duration}
+                viewsCount={video.viewsCount}
+                createdAt={video.createdAt}
+                hlsUrl={video.hlsUrl}
+                creator={typeof video.creator === 'string' ? video.creator : video.creator?.username}
+                quality={video.quality}
+                status={video.status}
               />
             ))}
           </div>
