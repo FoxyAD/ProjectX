@@ -31,6 +31,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { Search, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
+import { logger } from '@/lib/logger';
 
 /**
  * Search suggestion interface
@@ -74,7 +75,7 @@ export function SearchBar({ className = '', placeholder = 'Search videos...' }: 
       setSuggestions(data.suggestions || []);
       setShowSuggestions(true);
     } catch (error) {
-      console.error('Failed to fetch suggestions:', error);
+      logger.error('Failed to fetch suggestions', error);
       setSuggestions([]);
     } finally {
       setLoading(false);

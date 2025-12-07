@@ -8,7 +8,9 @@ import { MainLayout } from '@/components/MainLayout';
 import { CookieConsent } from '@/components/CookieConsent';
 import { Toaster } from 'react-hot-toast';
 
-const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
+// Validate GA_ID format to prevent XSS - must match GA4 format (G-XXXXXXXXXX)
+const rawGaId = process.env.NEXT_PUBLIC_GA_ID;
+const GA_ID = rawGaId && /^G-[A-Z0-9]{10,}$/.test(rawGaId) ? rawGaId : null;
 
 export const metadata: Metadata = {
   title: 'Velled - Premium Adult Entertainment',

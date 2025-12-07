@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Tag, Plus, Trash2, Loader2 } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
+import { useConfirm } from '@/components/ConfirmModal';
 
 interface TagItem {
   id: string;
@@ -14,6 +15,7 @@ export function TagManagement() {
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [tagName, setTagName] = useState('');
   const queryClient = useQueryClient();
+  const { confirm } = useConfirm();
 
   const { data: tags, isLoading } = useQuery({
     queryKey: ['admin', 'tags'],
@@ -99,7 +101,7 @@ export function TagManagement() {
             <div key={tag.id} className="flex items-center gap-2 px-3 py-2 bg-[var(--bg-elevated)] rounded-lg">
               <span className="text-sm">{tag.name}</span>
               <span className="text-xs text-[var(--text-muted)]">({tag.videoCount})</span>
-              <button onClick={() => { if (confirm(`Delete tag "${tag.name}"?`)) deleteMutation.mutate(tag.id); }} className="p-1 hover:bg-red-500/10 rounded">
+              <button onClick={async () => { const confirmed = await confirm({ title: 'Delete Tag', message: `Delete tag "${tag.name}"?`, confirmText: 'Delete', variant: 'danger' }); if (confirmed) deleteMutation.mutate(tag.id); }} className="p-1 hover:bg-red-500/10 rounded">
                 <Trash2 className="w-3 h-3 text-red-500" />
               </button>
             </div>

@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Search, Plus, Edit, Trash2, X, Eye } from 'lucide-react';
 import api from '@/lib/api';
+import { useConfirm } from '@/components/ConfirmModal';
 
 interface Category {
   id: string;
@@ -18,6 +19,7 @@ interface Category {
 
 export function CategoryManagementAdvanced() {
   const queryClient = useQueryClient();
+  const { confirm } = useConfirm();
   const [searchQuery, setSearchQuery] = useState('');
   const [showModal, setShowModal] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
@@ -82,8 +84,14 @@ export function CategoryManagementAdvanced() {
     setShowModal(true);
   };
 
-  const handleDelete = (id: string) => {
-    if (confirm('Delete this category? This action cannot be undone.')) {
+  const handleDelete = async (id: string) => {
+    const confirmed = await confirm({
+      title: 'Delete Category',
+      message: 'Delete this category? This action cannot be undone.',
+      confirmText: 'Delete',
+      variant: 'danger',
+    });
+    if (confirmed) {
       deleteMutation.mutate(id);
     }
   };

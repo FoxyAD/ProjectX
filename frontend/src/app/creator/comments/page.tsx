@@ -9,6 +9,7 @@ import {
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
 import { showToast } from '@/lib/toast';
+import { useConfirm } from '@/components/ConfirmModal';
 import Link from 'next/link';
 
 interface Comment {
@@ -29,6 +30,7 @@ export default function MyCommentsPage() {
   const router = useRouter();
   const { user, isAuthenticated } = useAuthStore();
   const queryClient = useQueryClient();
+  const { confirm } = useConfirm();
   const [filter, setFilter] = useState<FilterType>('recent');
 
   useEffect(() => {
@@ -84,8 +86,14 @@ export default function MyCommentsPage() {
     },
   });
 
-  const handleDelete = (videoId: string, commentId: string, content: string) => {
-    if (confirm(`Delete comment: "${content.slice(0, 50)}..."?`)) {
+  const handleDelete = async (videoId: string, commentId: string, content: string) => {
+    const confirmed = await confirm({
+      title: 'Delete Comment',
+      message: `Delete comment: "${content.slice(0, 50)}..."?`,
+      confirmText: 'Delete',
+      variant: 'danger',
+    });
+    if (confirmed) {
       deleteCommentMutation.mutate({ videoId, commentId });
     }
   };

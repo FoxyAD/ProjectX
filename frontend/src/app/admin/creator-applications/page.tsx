@@ -3,11 +3,12 @@
 import { useState, useEffect } from 'react';
 import { api } from '@/lib/api';
 import { useAuthStore } from '@/lib/store';
-import { 
-  CheckCircle, 
-  XCircle, 
-  Clock, 
-  User,
+import { showToast } from '@/lib/toast';
+import { useConfirm } from '@/components/ConfirmModal';
+import {
+  CheckCircle,
+  XCircle,
+  Clock,
   Mail,
   Calendar,
   Tag,
@@ -36,6 +37,7 @@ interface CreatorApplication {
 
 export default function CreatorApplicationsPage() {
   const { user } = useAuthStore();
+  const { confirm } = useConfirm();
   const [applications, setApplications] = useState<CreatorApplication[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('pending');
@@ -50,53 +52,63 @@ export default function CreatorApplicationsPage() {
   const fetchApplications = async () => {
     try {
       setLoading(true);
-      const endpoint = filter === 'pending' 
+      const endpoint = filter === 'pending'
         ? '/admin/creator-applications/pending'
         : '/admin/creator-applications';
-      
+
       const response = await api.get(endpoint);
       let apps = response.data.applications;
 
       // Filter by status if not 'all' or 'pending'
       if (filter !== 'all' && filter !== 'pending') {
-        apps = apps.filter((app: CreatorApplication) => 
+        apps = apps.filter((app: CreatorApplication) =>
           app.status.toLowerCase() === filter
         );
       }
 
       setApplications(apps);
-    } catch (error: any) {
-      console.error('Failed to fetch applications:', error);
-      alert('Failed to load creator applications');
+    } catch {
+      showToast.error('Failed to load creator applications');
     } finally {
       setLoading(false);
     }
   };
 
   const handleApprove = async (appId: string) => {
-    if (!confirm('Are you sure you want to approve this creator application?')) {
-      return;
-    }
+    const confirmed = await confirm({
+      title: 'Approve Application',
+      message: 'Are you sure you want to approve this creator application?',
+      confirmText: 'Approve',
+      variant: 'info',
+    });
+
+    if (!confirmed) return;
 
     try {
       setProcessing(true);
       await api.post(`/admin/creator-applications/${appId}/approve`, {
         adminId: user?.id,
       });
-      alert('Application approved successfully!');
+      showToast.success('Application approved successfully!');
       fetchApplications();
       setSelectedApp(null);
-    } catch (error: any) {
-      alert(error.response?.data?.message || 'Failed to approve application');
+    } catch (error: unknown) {
+      const err = error as { response?: { data?: { message?: string } } };
+      showToast.error(err.response?.data?.message || 'Failed to approve application');
     } finally {
       setProcessing(false);
     }
   };
 
   const handleReject = async (appId: string) => {
-    if (!confirm('Are you sure you want to reject this application?')) {
-      return;
-    }
+    const confirmed = await confirm({
+      title: 'Reject Application',
+      message: 'Are you sure you want to reject this application?',
+      confirmText: 'Reject',
+      variant: 'danger',
+    });
+
+    if (!confirmed) return;
 
     try {
       setProcessing(true);
@@ -104,12 +116,13 @@ export default function CreatorApplicationsPage() {
         adminId: user?.id,
         reason: rejectionReason || 'Application does not meet requirements',
       });
-      alert('Application rejected');
+      showToast.success('Application rejected');
       fetchApplications();
       setSelectedApp(null);
       setRejectionReason('');
-    } catch (error: any) {
-      alert(error.response?.data?.message || 'Failed to reject application');
+    } catch (error: unknown) {
+      const err = error as { response?: { data?: { message?: string } } };
+      showToast.error(err.response?.data?.message || 'Failed to reject application');
     } finally {
       setProcessing(false);
     }

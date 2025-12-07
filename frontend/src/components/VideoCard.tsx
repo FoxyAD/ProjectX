@@ -33,6 +33,7 @@ import { useRef, useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { formatDistanceToNow } from 'date-fns';
+import { logger } from '@/lib/logger';
 
 /**
  * VideoCard props interface
@@ -123,7 +124,7 @@ export function VideoCard({
               // Store player instance for cleanup
               (videoRef.current as any).__shakaPlayer = player;
             } catch (error) {
-              console.error('Preview load error:', error);
+              logger.error('Preview load error', error);
               // Cleanup on error
               player.destroy().catch(() => {});
             }

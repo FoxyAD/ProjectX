@@ -7,11 +7,13 @@ import api from '@/lib/api';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, useMemo } from 'react';
 import { showToast } from '@/lib/toast';
+import { useConfirm } from '@/components/ConfirmModal';
 
 export default function HistoryPage() {
   const { isAuthenticated } = useAuthStore();
   const router = useRouter();
   const queryClient = useQueryClient();
+  const { confirm } = useConfirm();
   const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
@@ -42,8 +44,14 @@ export default function HistoryPage() {
     },
   });
 
-  const handleClearHistory = () => {
-    if (confirm('Are you sure you want to clear your watch history? This cannot be undone.')) {
+  const handleClearHistory = async () => {
+    const confirmed = await confirm({
+      title: 'Clear Watch History',
+      message: 'Are you sure you want to clear your watch history? This cannot be undone.',
+      confirmText: 'Clear History',
+      variant: 'danger',
+    });
+    if (confirmed) {
       clearHistoryMutation.mutate();
     }
   };

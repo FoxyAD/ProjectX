@@ -80,8 +80,8 @@ export async function generateMetadata({
         'og:video:release_date': new Date().toISOString(),
       },
     };
-  } catch (error) {
-    console.error('Failed to generate metadata:', error);
+  } catch {
+    // Metadata generation failed - use fallback
     return {
       title: 'Watch Video | Velled',
       description: 'Watch premium HD videos on Velled.',

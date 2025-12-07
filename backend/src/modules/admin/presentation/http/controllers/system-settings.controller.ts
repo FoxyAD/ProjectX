@@ -99,9 +99,7 @@ export class SystemSettingsController {
   @Roles('ADMIN')
   @ApiOperation({ summary: 'Test storage connection' })
   async testStorageConnection(@Body() dto: UpdateStorageSettingsDto) {
-    this.logger.log(`POST /admin/settings/storage/test - Provider: ${dto.provider}`);
-    this.logger.log(`🔍 DEBUG DTO sftpPort: ${dto.sftpPort} (type: ${typeof dto.sftpPort})`);
-    this.logger.log(`🔍 DEBUG FULL DTO: ${JSON.stringify(dto)}`);
+    this.logger.log(`Testing storage connection for provider: ${dto.provider}`);
 
     // TODO: Implement actual connection test
     // For now, just simulate success

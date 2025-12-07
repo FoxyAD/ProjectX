@@ -19,6 +19,7 @@ import { Bell, Check, X } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
 import { formatDistanceToNow } from 'date-fns';
+import { useAuthStore } from '@/lib/store';
 
 // 2. Types
 interface Notification {
@@ -41,6 +42,7 @@ export function NotificationDropdown({ className = '' }: NotificationDropdownPro
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const queryClient = useQueryClient();
+  const { isAuthenticated } = useAuthStore();
 
   // 3b. Queries (CODING_STANDARDS.md: TanStack Query pattern)
   const { data: unreadCount = 0 } = useQuery<number>({
@@ -49,8 +51,8 @@ export function NotificationDropdown({ className = '' }: NotificationDropdownPro
       const { data } = await api.get<{ count: number }>('/notifications/unread-count');
       return data.count;
     },
-    enabled: false, // DISABLED - causing too many requests when not authenticated
-    refetchInterval: 60000, // Refresh every 60s (reduced from 30s)
+    enabled: isAuthenticated, // Only fetch when authenticated
+    refetchInterval: isAuthenticated ? 60000 : false, // Refresh every 60s when authenticated
     retry: 1,
   });
 
@@ -66,7 +68,7 @@ export function NotificationDropdown({ className = '' }: NotificationDropdownPro
       });
       return data;
     },
-    enabled: isOpen, // Only fetch when dropdown is open
+    enabled: isOpen && isAuthenticated, // Only fetch when dropdown is open and authenticated
     retry: 1,
   });
 

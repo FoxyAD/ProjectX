@@ -11,7 +11,7 @@
  */
 
 import { Injectable } from '@nestjs/common';
-import { User } from '../../../../domain/entities/user.entity';
+import { User, UserStatus } from '../../../../domain/entities/user.entity';
 import { UserOrmEntity } from '../entities/user.orm-entity';
 
 @Injectable()
@@ -26,8 +26,12 @@ export class UserMapper {
       ormEntity.email,
       ormEntity.password,
       ormEntity.role,
+      (ormEntity.status as UserStatus) || 'ACTIVE',
       ormEntity.createdAt,
       ormEntity.updatedAt,
+      ormEntity.banReason,
+      ormEntity.bannedAt,
+      ormEntity.bannedBy,
     );
   }
 
@@ -41,6 +45,10 @@ export class UserMapper {
     ormEntity.email = domainEntity.email.value;
     ormEntity.password = domainEntity.password.hashedValue;
     ormEntity.role = domainEntity.role.value;
+    ormEntity.status = domainEntity.status;
+    ormEntity.banReason = domainEntity.banReason;
+    ormEntity.bannedAt = domainEntity.bannedAt;
+    ormEntity.bannedBy = domainEntity.bannedBy;
     ormEntity.createdAt = domainEntity.createdAt;
     ormEntity.updatedAt = domainEntity.updatedAt;
     return ormEntity;

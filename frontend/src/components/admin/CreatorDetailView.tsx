@@ -12,11 +12,13 @@
 'use client';
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { 
-  ArrowLeft, Video, Eye, Users, Ban, Trash2, 
-  AlertTriangle, Flag, CheckCircle, XCircle, Calendar 
+import {
+  ArrowLeft, Video, Eye, Users, Ban, Trash2,
+  AlertTriangle, Flag, CheckCircle, XCircle, Calendar
 } from 'lucide-react';
 import api from '@/lib/api';
+import { showToast } from '@/lib/toast';
+import { useConfirm } from '@/components/ConfirmModal';
 
 interface CreatorDetailViewProps {
   creatorId: string;
@@ -61,6 +63,7 @@ interface Creator {
 
 export function CreatorDetailView({ creatorId, onBack }: CreatorDetailViewProps) {
   const queryClient = useQueryClient();
+  const { confirm, prompt } = useConfirm();
   const [activeTab, setActiveTab] = useState<'videos' | 'history' | 'warnings'>('videos');
 
   // Fetch creator details
@@ -88,10 +91,11 @@ export function CreatorDetailView({ creatorId, onBack }: CreatorDetailViewProps)
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'creator', creatorId, 'videos'] });
-      alert('Video blocked successfully');
+      showToast.success('Video blocked successfully');
     },
-    onError: (error: any) => {
-      alert(error.response?.data?.message || 'Failed to block video');
+    onError: (error: unknown) => {
+      const err = error as { response?: { data?: { message?: string } } };
+      showToast.error(err.response?.data?.message || 'Failed to block video');
     },
   });
 
@@ -103,24 +107,37 @@ export function CreatorDetailView({ creatorId, onBack }: CreatorDetailViewProps)
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'creator', creatorId, 'videos'] });
-      alert('Video deleted successfully');
+      showToast.success('Video deleted successfully');
     },
-    onError: (error: any) => {
-      alert(error.response?.data?.message || 'Failed to delete video');
+    onError: (error: unknown) => {
+      const err = error as { response?: { data?: { message?: string } } };
+      showToast.error(err.response?.data?.message || 'Failed to delete video');
     },
   });
 
-  const handleBlockVideo = (videoId: string, title: string) => {
-    const reason = prompt(`Reason for blocking "${title}":`);
+  const handleBlockVideo = async (videoId: string, title: string) => {
+    const reason = await prompt({
+      title: 'Block Video',
+      message: `Reason for blocking "${title}":`,
+      placeholder: 'Enter reason (minimum 10 characters)',
+      confirmText: 'Block',
+      variant: 'warning',
+    });
     if (reason && reason.length >= 10) {
       blockVideoMutation.mutate({ videoId, reason });
     } else if (reason) {
-      alert('Reason must be at least 10 characters');
+      showToast.error('Reason must be at least 10 characters');
     }
   };
 
-  const handleDeleteVideo = (videoId: string, title: string) => {
-    if (confirm(`Are you sure you want to DELETE "${title}"? This action cannot be undone!`)) {
+  const handleDeleteVideo = async (videoId: string, title: string) => {
+    const confirmed = await confirm({
+      title: 'Delete Video',
+      message: `Are you sure you want to DELETE "${title}"? This action cannot be undone!`,
+      confirmText: 'Delete',
+      variant: 'danger',
+    });
+    if (confirmed) {
       deleteVideoMutation.mutate(videoId);
     }
   };

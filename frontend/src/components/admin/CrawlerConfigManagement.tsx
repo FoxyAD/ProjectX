@@ -11,6 +11,7 @@ import { useState } from 'react';
 import { Settings, Plus, Play, Pause, Trash2, RefreshCw, CheckCircle, Clock, XCircle } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
+import { useConfirm } from '@/components/ConfirmModal';
 
 interface CrawlerConfig {
   id: string;
@@ -50,6 +51,7 @@ export function CrawlerConfigManagement() {
     cronSchedule: '0 */6 * * *',
   });
   const queryClient = useQueryClient();
+  const { confirm } = useConfirm();
 
   // Fetch configs
   const { data: configs, isLoading, error } = useQuery({
@@ -323,8 +325,14 @@ export function CrawlerConfigManagement() {
 
                   {/* Delete */}
                   <button
-                    onClick={() => {
-                      if (confirm('Are you sure you want to delete this crawler config?')) {
+                    onClick={async () => {
+                      const confirmed = await confirm({
+                        title: 'Delete Crawler Config',
+                        message: 'Are you sure you want to delete this crawler config?',
+                        confirmText: 'Delete',
+                        variant: 'danger',
+                      });
+                      if (confirmed) {
                         deleteMutation.mutate(config.id);
                       }
                     }}

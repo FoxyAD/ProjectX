@@ -39,6 +39,13 @@ export class UserOrmEntity {
   })
   role: string;
 
+  @Column({
+    type: 'enum',
+    enum: ['ACTIVE', 'BANNED', 'SUSPENDED'],
+    default: 'ACTIVE',
+  })
+  status: string;
+
   @Column({ unique: true, length: 50, nullable: true })
   username?: string;
 
@@ -56,6 +63,15 @@ export class UserOrmEntity {
 
   @Column({ length: 500, nullable: true })
   avatar?: string;
+
+  @Column({ type: 'text', nullable: true, name: 'ban_reason' })
+  banReason?: string;
+
+  @Column({ nullable: true, name: 'banned_at' })
+  bannedAt?: Date;
+
+  @Column({ type: 'uuid', nullable: true, name: 'banned_by' })
+  bannedBy?: string;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;

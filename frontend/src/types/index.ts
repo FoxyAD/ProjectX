@@ -74,3 +74,21 @@ export type {
   VideoAction,
   CommentAction,
 } from './admin';
+
+// API types
+export type {
+  ApiError,
+  AxiosApiError,
+  PaginatedResponse,
+  ListResponse,
+  SuccessResponse,
+  CreateResponse,
+  PaginationParams,
+  SortParams,
+  FilterParams,
+  MutationCallbacks,
+  AuthApiResponse,
+  AgeVerificationResponse,
+} from './api';
+
+export { isApiError, getErrorMessage } from './api';

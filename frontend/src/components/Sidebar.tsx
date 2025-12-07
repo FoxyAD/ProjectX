@@ -45,7 +45,12 @@ export function Sidebar() {
   useEffect(() => {
     const saved = localStorage.getItem('sidebar-expanded');
     if (saved !== null && window.innerWidth >= 1024) {
-      setIsExpanded(JSON.parse(saved));
+      try {
+        setIsExpanded(JSON.parse(saved));
+      } catch {
+        // Invalid JSON, use default value
+        localStorage.removeItem('sidebar-expanded');
+      }
     }
   }, []);
 

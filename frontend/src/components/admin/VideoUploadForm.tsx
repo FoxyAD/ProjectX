@@ -10,6 +10,8 @@ import { useState, useRef } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Upload, X, FileVideo, CheckCircle, AlertCircle } from 'lucide-react';
 import api from '@/lib/api';
+import { showToast } from '@/lib/toast';
+import { logger } from '@/lib/logger';
 
 interface UploadProgress {
   loaded: number;
@@ -61,7 +63,7 @@ export function VideoUploadForm() {
       queryClient.invalidateQueries({ queryKey: ['admin', 'videos'] });
     },
     onError: (error: any) => {
-      console.error('Upload failed:', error);
+      logger.error('Upload failed', error);
       setUploadProgress(null);
     },
   });
@@ -72,26 +74,26 @@ export function VideoUploadForm() {
       // Validate file type
       const validTypes = ['video/mp4', 'video/webm', 'video/ogg', 'video/quicktime'];
       if (!validTypes.includes(selectedFile.type)) {
-        alert('Invalid file type. Please select a video file (MP4, WebM, OGG, MOV)');
+        showToast.error('Invalid file type. Please select a video file (MP4, WebM, OGG, MOV)');
         return;
       }
-      
+
       // Validate file size (5GB max)
       const maxSize = 5 * 1024 * 1024 * 1024; // 5GB
       if (selectedFile.size > maxSize) {
-        alert('File too large. Maximum size is 5GB');
+        showToast.error('File too large. Maximum size is 5GB');
         return;
       }
-      
+
       setFile(selectedFile);
     }
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!file || !title) {
-      alert('Please select a file and enter a title');
+      showToast.error('Please select a file and enter a title');
       return;
     }
 

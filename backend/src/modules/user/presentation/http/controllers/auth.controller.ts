@@ -21,6 +21,7 @@ import { RegisterUserDto } from '../dto/register-user.dto';
 import { LoginUserDto } from '../dto/login-user.dto';
 import { RegisterUserCommand } from '../../../application/commands/register-user/register-user.command';
 import { LoginUserCommand } from '../../../application/commands/login-user/login-user.command';
+import { RefreshTokenCommand } from '../../../application/commands/refresh-token/refresh-token.command';
 import { GetUserByIdQuery } from '../../../application/queries/get-user-by-id/get-user-by-id.query';
 import { JwtAuthGuard } from '../../../../../shared/guards';
 import { CurrentUser, CurrentUserData } from '../../../../../shared/decorators';
@@ -141,23 +142,52 @@ export class AuthController {
   }
 
   @Post('refresh')
+  @Throttle({ default: { limit: 10, ttl: 60000 } }) // 10 refreshes per minute
   @ApiOperation({ summary: 'Refresh access token' })
   @ApiResponse({ status: 200, description: 'Token refreshed successfully' })
   @ApiResponse({ status: 401, description: 'Invalid refresh token' })
   async refresh(
     @Req() req: Request,
-    @Res({ passthrough: true }) _res: Response,
+    @Res({ passthrough: true }) res: Response,
   ) {
     const refreshToken = req.cookies?.[REFRESH_TOKEN_COOKIE];
-    
+
     if (!refreshToken) {
       throw new HttpException('No refresh token provided', HttpStatus.UNAUTHORIZED);
     }
-    
-    // TODO: Implement refresh token validation and new token generation
-    // For now, this is a placeholder - will be implemented with RefreshTokenCommand
-    this.logger.warn('⚠️ Token refresh not yet implemented');
-    throw new HttpException('Refresh token endpoint not yet implemented', HttpStatus.NOT_IMPLEMENTED);
+
+    try {
+      const result = await this.commandBus.execute(
+        new RefreshTokenCommand(refreshToken),
+      );
+
+      this.logger.log(`🔄 Token refresh successful for user: ${result.user.email}`);
+
+      // Set new tokens in httpOnly cookies
+      res.cookie(ACCESS_TOKEN_COOKIE, result.accessToken, {
+        ...COOKIE_OPTIONS,
+        maxAge: 15 * 60 * 1000, // 15 minutes
+      });
+
+      res.cookie(REFRESH_TOKEN_COOKIE, result.refreshToken, {
+        ...COOKIE_OPTIONS,
+        maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+      });
+
+      return {
+        user: result.user,
+        message: 'Token refreshed successfully',
+      };
+    } catch (error: any) {
+      this.logger.warn(`⚠️ Token refresh failed: ${error.message}`);
+      // Clear invalid cookies
+      res.clearCookie(ACCESS_TOKEN_COOKIE, COOKIE_OPTIONS);
+      res.clearCookie(REFRESH_TOKEN_COOKIE, COOKIE_OPTIONS);
+      throw new HttpException(
+        error.message || 'Invalid refresh token',
+        HttpStatus.UNAUTHORIZED,
+      );
+    }
   }
 
   @Get('me')
@@ -177,5 +207,76 @@ export class AuthController {
         HttpStatus.INTERNAL_SERVER_ERROR,
       );
     }
+  }
+
+  @Post('verify-age')
+  @ApiOperation({ summary: 'Verify user age for adult content access' })
+  @ApiResponse({ status: 200, description: 'Age verification successful' })
+  async verifyAge(@Res({ passthrough: true }) res: Response) {
+    // Set httpOnly cookie for age verification - valid for 30 days
+    const thirtyDays = 30 * 24 * 60 * 60 * 1000;
+
+    res.cookie('age-verified', 'true', {
+      ...COOKIE_OPTIONS,
+      maxAge: thirtyDays,
+    });
+
+    this.logger.log('✅ Age verification confirmed');
+
+    return {
+      verified: true,
+      message: 'Age verification successful',
+      expiresIn: '30 days',
+    };
+  }
+
+  @Get('check-age')
+  @ApiOperation({ summary: 'Check if user has verified their age' })
+  @ApiResponse({ status: 200, description: 'Age verification status' })
+  async checkAge(@Req() req: Request) {
+    const ageVerified = req.cookies?.['age-verified'] === 'true';
+
+    return {
+      verified: ageVerified,
+    };
+  }
+
+  @Post('forgot-password')
+  @Throttle({ default: { limit: 3, ttl: 900000 } }) // 3 attempts per 15 minutes
+  @ApiOperation({ summary: 'Request password reset' })
+  @ApiResponse({ status: 200, description: 'Password reset email sent if account exists' })
+  @ApiResponse({ status: 503, description: 'Service temporarily unavailable' })
+  async forgotPassword(@Body() body: { email: string }) {
+    // Log the attempt for security auditing
+    this.logger.log(`🔐 Password reset requested for: ${body.email}`);
+
+    // TODO: Implement full password reset flow with email service
+    // Requirements:
+    // - Email service (SendGrid, SES, etc.)
+    // - Reset token generation with expiry
+    // - Secure token storage
+    // - Rate limiting per email
+
+    // For now, return service unavailable until email is configured
+    throw new HttpException(
+      'Password reset is temporarily unavailable. Please contact support at support@velled.com for assistance.',
+      HttpStatus.SERVICE_UNAVAILABLE,
+    );
+  }
+
+  @Post('reset-password')
+  @Throttle({ default: { limit: 5, ttl: 900000 } }) // 5 attempts per 15 minutes
+  @ApiOperation({ summary: 'Reset password with token' })
+  @ApiResponse({ status: 200, description: 'Password reset successful' })
+  @ApiResponse({ status: 400, description: 'Invalid or expired token' })
+  @ApiResponse({ status: 503, description: 'Service temporarily unavailable' })
+  async resetPassword(@Body() _body: { token: string; newPassword: string }) {
+    this.logger.log('🔐 Password reset attempted with token');
+
+    // TODO: Implement password reset with token validation
+    throw new HttpException(
+      'Password reset is temporarily unavailable. Please contact support at support@velled.com for assistance.',
+      HttpStatus.SERVICE_UNAVAILABLE,
+    );
   }
 }

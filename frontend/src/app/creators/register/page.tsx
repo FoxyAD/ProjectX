@@ -4,15 +4,16 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/lib/store';
 import { api } from '@/lib/api';
-import { 
-  Video, 
-  DollarSign, 
-  Shield, 
-  TrendingUp, 
+import {
+  Video,
+  DollarSign,
+  Shield,
+  TrendingUp,
   Users,
   CheckCircle,
   AlertCircle
 } from 'lucide-react';
+import { showToast } from '@/lib/toast';
 
 export default function CreatorRegisterPage() {
   const router = useRouter();
@@ -35,10 +36,11 @@ export default function CreatorRegisterPage() {
 
     try {
       await api.post('/users/apply-creator', formData);
-      alert('Application submitted successfully! We will review your application and notify you soon.');
+      showToast.success('Application submitted successfully! We will review your application and notify you soon.');
       router.push('/creator');
-    } catch (error: any) {
-      alert(error.response?.data?.message || 'Failed to submit application!');
+    } catch (error: unknown) {
+      const err = error as { response?: { data?: { message?: string } } };
+      showToast.error(err.response?.data?.message || 'Failed to submit application!');
     } finally {
       setLoading(false);
     }

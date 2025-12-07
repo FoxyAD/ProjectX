@@ -10,6 +10,7 @@ import {
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
 import { showToast } from '@/lib/toast';
+import { useConfirm } from '@/components/ConfirmModal';
 import { EditVideoModal } from '@/components/EditVideoModal';
 
 interface VideoItem {
@@ -32,6 +33,7 @@ export default function MyVideosPage() {
   const router = useRouter();
   const { user, isAuthenticated } = useAuthStore();
   const queryClient = useQueryClient();
+  const { confirm } = useConfirm();
   const [editingVideo, setEditingVideo] = useState<VideoItem | null>(null);
   const [filterStatus, setFilterStatus] = useState<FilterStatus>('all');
   const [sortBy, setSortBy] = useState<SortBy>('newest');
@@ -91,8 +93,14 @@ export default function MyVideosPage() {
     },
   });
 
-  const handleDelete = (videoId: string, title: string) => {
-    if (confirm(`Delete "${title}"? This cannot be undone.`)) {
+  const handleDelete = async (videoId: string, title: string) => {
+    const confirmed = await confirm({
+      title: 'Delete Video',
+      message: `Delete "${title}"? This cannot be undone.`,
+      confirmText: 'Delete',
+      variant: 'danger',
+    });
+    if (confirmed) {
       deleteVideoMutation.mutate(videoId);
     }
   };

@@ -7,6 +7,7 @@
 import { Module } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { BullModule } from '@nestjs/bullmq';
 
 // Import modules
 import { StorageModule } from '../storage/storage.module';
@@ -19,6 +20,7 @@ import { CategoryOrmEntity } from '../category/infrastructure/persistence/typeor
 import { TagOrmEntity } from '../category/infrastructure/persistence/typeorm/entities/tag.orm-entity';
 import { SystemSettingSchema } from './infrastructure/persistence/typeorm/entities/system-setting.schema';
 import { CreatorApplicationOrmEntity } from '../user/infrastructure/persistence/typeorm/entities/creator-application.orm-entity';
+import { CommentEntity } from '../comment/infrastructure/persistence/typeorm/comment.orm-entity';
 
 // Repositories
 import { SYSTEM_SETTING_REPOSITORY } from './domain/repositories/system-setting.repository.interface';
@@ -74,6 +76,7 @@ const CommandHandlers = [
     CqrsModule,
     UserModule, // Import for UserRepository and CreatorApplicationRepository
     StorageModule, // CRITICAL: Import pentru StorageConfigService
+    BullModule.registerQueue({ name: 'transcoding' }), // For Redis health check
     TypeOrmModule.forFeature([
       VideoOrmEntity,
       UserOrmEntity,
@@ -81,6 +84,7 @@ const CommandHandlers = [
       TagOrmEntity,
       SystemSettingSchema,
       CreatorApplicationOrmEntity,
+      CommentEntity,
     ]),
   ],
   controllers: [AdminController, StatsController, SystemSettingsController, CreatorApplicationsController],

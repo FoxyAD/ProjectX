@@ -30,11 +30,8 @@ export function SignInForm({ onToggle, onForgotPassword }: SignInFormProps) {
         password,
       });
 
-      // Save tokens (backend returns camelCase)
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('accessToken', data.accessToken);
-        localStorage.setItem('refreshToken', data.refreshToken);
-      }
+      // Tokens are stored in httpOnly cookies by the backend
+      // per SECURITY_PLAN.md line 8 - no localStorage for tokens
 
       // Set user in store
       const userId = data.user.id;

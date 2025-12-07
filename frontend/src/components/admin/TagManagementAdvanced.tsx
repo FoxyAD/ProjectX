@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Search, Plus, Trash2, X } from 'lucide-react';
 import api from '@/lib/api';
+import { useConfirm } from '@/components/ConfirmModal';
 
 interface Tag {
   id: string;
@@ -16,6 +17,7 @@ interface Tag {
 
 export function TagManagementAdvanced() {
   const queryClient = useQueryClient();
+  const { confirm } = useConfirm();
   const [searchQuery, setSearchQuery] = useState('');
   const [showModal, setShowModal] = useState(false);
   const [newTagName, setNewTagName] = useState('');
@@ -73,9 +75,15 @@ export function TagManagementAdvanced() {
     setSelectedTags(newSelected);
   };
 
-  const handleBulkDelete = () => {
+  const handleBulkDelete = async () => {
     if (selectedTags.size === 0) return;
-    if (confirm(`Delete ${selectedTags.size} tags?`)) {
+    const confirmed = await confirm({
+      title: 'Delete Tags',
+      message: `Delete ${selectedTags.size} tags?`,
+      confirmText: 'Delete',
+      variant: 'danger',
+    });
+    if (confirmed) {
       bulkDeleteMutation.mutate(Array.from(selectedTags));
     }
   };
@@ -132,8 +140,9 @@ export function TagManagementAdvanced() {
                 <span className="text-sm font-medium">{tag.name}</span>
                 <span className="text-xs text-[var(--text-secondary)]">({tag.videoCount || 0})</span>
                 <button
-                  onClick={() => {
-                    if (confirm('Delete this tag?')) deleteMutation.mutate(tag.id);
+                  onClick={async () => {
+                    const confirmed = await confirm({ title: 'Delete Tag', message: 'Delete this tag?', confirmText: 'Delete', variant: 'danger' });
+                    if (confirmed) deleteMutation.mutate(tag.id);
                   }}
                   className="ml-2 text-red-500 hover:text-red-600"
                 >

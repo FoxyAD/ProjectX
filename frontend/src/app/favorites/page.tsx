@@ -7,6 +7,7 @@ import api from '@/lib/api';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { showToast } from '@/lib/toast';
+import { useConfirm } from '@/components/ConfirmModal';
 
 type SortType = 'newest' | 'oldest' | 'title';
 
@@ -14,6 +15,7 @@ export default function FavoritesPage() {
   const { isAuthenticated } = useAuthStore();
   const router = useRouter();
   const queryClient = useQueryClient();
+  const { confirm } = useConfirm();
   const [sortBy, setSortBy] = useState<SortType>('newest');
 
   useEffect(() => {
@@ -48,8 +50,14 @@ export default function FavoritesPage() {
     },
   });
 
-  const handleClearAll = () => {
-    if (confirm('Are you sure you want to remove all favorites? This cannot be undone.')) {
+  const handleClearAll = async () => {
+    const confirmed = await confirm({
+      title: 'Clear All Favorites',
+      message: 'Are you sure you want to remove all favorites? This cannot be undone.',
+      confirmText: 'Clear All',
+      variant: 'danger',
+    });
+    if (confirmed) {
       clearAllMutation.mutate();
     }
   };
