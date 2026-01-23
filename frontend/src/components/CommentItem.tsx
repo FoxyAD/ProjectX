@@ -34,7 +34,10 @@
 import { useState, useEffect } from 'react';
 import { ThumbsUp, ThumbsDown, MessageSquare, MoreVertical, Trash2 } from 'lucide-react';
 import { CommentForm } from './CommentForm';
+import { useConfirm } from './ConfirmModal';
+import { showToast } from '@/lib/toast';
 import api from '@/lib/api';
+import { logger } from '@/lib/logger';
 
 /**
  * Comment interface
@@ -69,6 +72,7 @@ export function CommentItem({
   const [dislikesCount, setDislikesCount] = useState(0);
   const [userReaction, setUserReaction] = useState<'like' | 'dislike' | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const { confirm } = useConfirm();
 
   const isOwnComment = currentUserId === comment.userId;
 
@@ -108,7 +112,7 @@ export function CommentItem({
         setLikesCount(prev => prev + 1);
       }
     } catch (error) {
-      console.error('Failed to like comment:', error);
+      logger.error('Failed to like comment', error);
     } finally {
       setIsLoading(false);
     }
@@ -134,21 +138,29 @@ export function CommentItem({
         setDislikesCount(prev => prev + 1);
       }
     } catch (error) {
-      console.error('Failed to dislike comment:', error);
+      logger.error('Failed to dislike comment', error);
     } finally {
       setIsLoading(false);
     }
   };
   
   const handleDelete = async () => {
-    if (!window.confirm('Delete this comment?')) return;
-    
+    const confirmed = await confirm({
+      title: 'Delete Comment',
+      message: 'Are you sure you want to delete this comment? This action cannot be undone.',
+      confirmText: 'Delete',
+      variant: 'danger',
+    });
+
+    if (!confirmed) return;
+
     try {
       // Backend: DELETE /videos/:videoId/comments/:commentId
       await api.delete(`/videos/${videoId}/comments/${comment.id}`);
+      showToast.success('Comment deleted');
       onDelete?.(comment.id);
-    } catch (error) {
-      // Failed to delete comment - silent fail
+    } catch {
+      showToast.error('Failed to delete comment');
     }
     setShowMenu(false);
   };

@@ -18,6 +18,7 @@ const ShakaPlayer = dynamic(() => import('../ShakaPlayer').then(mod => mod.Shaka
 });
 import api from '@/lib/api';
 import { showToast } from '@/lib/toast';
+import { useConfirm } from '@/components/ConfirmModal';
 
 interface Video {
   id: string;
@@ -42,6 +43,7 @@ interface Video {
 
 export function VideoManagementAdvanced() {
   const queryClient = useQueryClient();
+  const { confirm } = useConfirm();
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'processing' | 'ready' | 'failed'>('ALL');
   const [selectedVideos, setSelectedVideos] = useState<Set<string>>(new Set());
@@ -160,15 +162,27 @@ export function VideoManagementAdvanced() {
     }
   };
 
-  const handleBulkDelete = () => {
+  const handleBulkDelete = async () => {
     if (selectedVideos.size === 0) return;
-    if (confirm(`Delete ${selectedVideos.size} videos? This action cannot be undone.`)) {
+    const confirmed = await confirm({
+      title: 'Delete Videos',
+      message: `Delete ${selectedVideos.size} videos? This action cannot be undone.`,
+      confirmText: 'Delete',
+      variant: 'danger',
+    });
+    if (confirmed) {
       bulkDeleteMutation.mutate(Array.from(selectedVideos));
     }
   };
 
-  const handleDeleteVideo = (videoId: string) => {
-    if (confirm('Delete this video? This action cannot be undone.')) {
+  const handleDeleteVideo = async (videoId: string) => {
+    const confirmed = await confirm({
+      title: 'Delete Video',
+      message: 'Delete this video? This action cannot be undone.',
+      confirmText: 'Delete',
+      variant: 'danger',
+    });
+    if (confirmed) {
       deleteMutation.mutate(videoId);
     }
   };

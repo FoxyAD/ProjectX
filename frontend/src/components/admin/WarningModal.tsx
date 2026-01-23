@@ -13,6 +13,8 @@ import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { X, AlertTriangle, Send } from 'lucide-react';
 import api from '@/lib/api';
+import { showToast } from '@/lib/toast';
+import { useConfirm } from '@/components/ConfirmModal';
 
 interface WarningModalProps {
   creator: {
@@ -54,6 +56,7 @@ const WARNING_TEMPLATES = [
 
 export function WarningModal({ creator, isOpen, onClose }: WarningModalProps) {
   const queryClient = useQueryClient();
+  const { confirm } = useConfirm();
   const [selectedTemplate, setSelectedTemplate] = useState('copyright');
   const [customMessage, setCustomMessage] = useState('');
   const [severity, setSeverity] = useState<'low' | 'medium' | 'high'>('medium');
@@ -71,26 +74,35 @@ export function WarningModal({ creator, isOpen, onClose }: WarningModalProps) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'creators'] });
-      alert('Warning sent successfully to creator!');
+      showToast.success('Warning sent successfully to creator!');
       onClose();
       setSelectedTemplate('copyright');
       setCustomMessage('');
       setSeverity('medium');
     },
-    onError: (error: any) => {
-      alert(error.response?.data?.message || 'Failed to send warning');
+    onError: (error: unknown) => {
+      const err = error as { response?: { data?: { message?: string } } };
+      showToast.error(err.response?.data?.message || 'Failed to send warning');
     },
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (selectedTemplate === 'custom' && customMessage.trim().length < 20) {
-      alert('Custom warning must be at least 20 characters');
+      showToast.error('Custom warning must be at least 20 characters');
       return;
     }
 
-    if (confirm(`Send ${severity} severity warning to ${creator.username}?`)) {
+    const confirmed = await confirm({
+      title: 'Send Warning',
+      message: `Send ${severity} severity warning to ${creator.username}?`,
+      confirmText: 'Send Warning',
+      cancelText: 'Cancel',
+      variant: 'warning',
+    });
+
+    if (confirmed) {
       warningMutation.mutate();
     }
   };

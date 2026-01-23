@@ -10,6 +10,7 @@ import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { X, AlertTriangle, Shield } from 'lucide-react';
 import api from '@/lib/api';
+import { showToast } from '@/lib/toast';
 
 interface BanUserModalProps {
   user: {
@@ -52,7 +53,7 @@ export function BanUserModal({ user, isOpen, onClose, action, userType }: BanUse
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (action === 'ban' && !reason.trim()) {
-      alert('Please provide a reason for banning');
+      showToast.error('Please provide a reason for banning');
       return;
     }
     mutation.mutate();

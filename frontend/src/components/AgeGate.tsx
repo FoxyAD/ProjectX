@@ -1,44 +1,49 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { AlertTriangle, Check, X } from 'lucide-react';
+import api from '@/lib/api';
+import { logger } from '@/lib/logger';
 
 export function AgeGate() {
   const [isVisible, setIsVisible] = useState(false);
   const [isVerified, setIsVerified] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Check if user has already verified age
-    const ageVerified = localStorage.getItem('age-verified');
-    const verifiedTimestamp = localStorage.getItem('age-verified-timestamp');
-    
-    if (ageVerified === 'true' && verifiedTimestamp) {
-      const thirtyDaysInMs = 30 * 24 * 60 * 60 * 1000;
-      const now = Date.now();
-      const verified = parseInt(verifiedTimestamp, 10);
-      
-      // Check if verification is still valid (30 days)
-      if (now - verified < thirtyDaysInMs) {
-        setIsVerified(true);
-        return;
+    // Check if user has already verified age via server-side httpOnly cookie
+    const checkAgeVerification = async () => {
+      try {
+        const { data } = await api.get('/auth/check-age');
+        if (data.verified) {
+          setIsVerified(true);
+          setIsLoading(false);
+          return;
+        }
+      } catch {
+        // API error - show age gate to be safe
       }
-    }
-    
-    // Show age gate if not verified or expired
-    setIsVisible(true);
+
+      // Show age gate if not verified
+      setIsLoading(false);
+      setIsVisible(true);
+    };
+
+    checkAgeVerification();
   }, []);
 
-  const handleConfirm = () => {
-    // Save verification to localStorage
-    localStorage.setItem('age-verified', 'true');
-    localStorage.setItem('age-verified-timestamp', Date.now().toString());
-    
-    // Set cookie for 30 days
-    const expiryDate = new Date();
-    expiryDate.setDate(expiryDate.getDate() + 30);
-    document.cookie = `age-verified=true; expires=${expiryDate.toUTCString()}; path=/; SameSite=Strict`;
-    
-    setIsVisible(false);
-    setIsVerified(true);
+  const handleConfirm = async () => {
+    try {
+      // Call backend to set httpOnly cookie for age verification
+      await api.post('/auth/verify-age');
+
+      setIsVisible(false);
+      setIsVerified(true);
+    } catch {
+      // Still allow access on error (graceful degradation)
+      logger.warn('Age verification API failed, allowing access');
+      setIsVisible(false);
+      setIsVerified(true);
+    }
   };
 
   const handleExit = () => {
@@ -46,7 +51,8 @@ export function AgeGate() {
     window.location.href = 'https://www.google.com';
   };
 
-  if (isVerified || !isVisible) {
+  // Show nothing while loading or if verified
+  if (isLoading || isVerified || !isVisible) {
     return null;
   }
 

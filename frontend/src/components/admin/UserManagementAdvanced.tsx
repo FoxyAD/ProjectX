@@ -8,6 +8,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Search, Filter, Trash2, UserCheck, Download, X, Ban, Shield } from 'lucide-react';
 import api from '@/lib/api';
 import { BanUserModal } from './BanUserModal';
+import { useConfirm } from '@/components/ConfirmModal';
 
 interface User {
   id: string;
@@ -19,6 +20,7 @@ interface User {
 
 export function UserManagementAdvanced() {
   const queryClient = useQueryClient();
+  const { confirm } = useConfirm();
   const [searchQuery, setSearchQuery] = useState('');
   const [roleFilter, setRoleFilter] = useState<'ALL' | 'USER' | 'ADMIN'>('ALL');
   const [selectedUsers, setSelectedUsers] = useState<Set<string>>(new Set());
@@ -109,26 +111,40 @@ export function UserManagementAdvanced() {
     }
   };
 
-  const handleBulkDelete = () => {
+  const handleBulkDelete = async () => {
     if (selectedUsers.size === 0) return;
-    if (
-      confirm(
-        `Are you sure you want to delete ${selectedUsers.size} users? This action cannot be undone.`
-      )
-    ) {
+    const confirmed = await confirm({
+      title: 'Delete Users',
+      message: `Are you sure you want to delete ${selectedUsers.size} users? This action cannot be undone.`,
+      confirmText: 'Delete',
+      variant: 'danger',
+    });
+    if (confirmed) {
       bulkDeleteMutation.mutate(Array.from(selectedUsers));
     }
   };
 
-  const handleDeleteUser = (userId: string) => {
-    if (confirm('Are you sure you want to delete this user?')) {
+  const handleDeleteUser = async (userId: string) => {
+    const confirmed = await confirm({
+      title: 'Delete User',
+      message: 'Are you sure you want to delete this user?',
+      confirmText: 'Delete',
+      variant: 'danger',
+    });
+    if (confirmed) {
       deleteMutation.mutate(userId);
     }
   };
 
-  const handleChangeRole = (userId: string, currentRole: string, newRole: string) => {
+  const handleChangeRole = async (userId: string, currentRole: string, newRole: string) => {
     if (newRole === currentRole) return;
-    if (confirm(`Change user role from ${currentRole} to ${newRole}?`)) {
+    const confirmed = await confirm({
+      title: 'Change Role',
+      message: `Change user role from ${currentRole} to ${newRole}?`,
+      confirmText: 'Change',
+      variant: 'warning',
+    });
+    if (confirmed) {
       changeRoleMutation.mutate({ userId, role: newRole });
     }
   };

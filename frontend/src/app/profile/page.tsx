@@ -33,6 +33,7 @@ import {
 import { VideoCard } from '@/components/VideoCard';
 import { useAuthStore } from '@/lib/store';
 import api from '@/lib/api';
+import { logger } from '@/lib/logger';
 
 type Tab = 'overview' | 'videos' | 'about';
 
@@ -234,7 +235,7 @@ export default function ProfilePage() {
                                 setIsSubscribed(true);
                               }
                             } catch (error) {
-                              console.error('Subscribe error:', error);
+                              logger.error('Subscribe error', error);
                             }
                           }}
                           className={`h-10 px-5 ${isSubscribed ? 'bg-[var(--bg-primary)] border border-[var(--bg-hover)]' : 'bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-black'} text-sm font-semibold rounded-lg flex items-center gap-2 transition-colors`}

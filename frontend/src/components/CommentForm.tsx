@@ -40,6 +40,7 @@
 import { useState } from 'react';
 import { Send } from 'lucide-react';
 import api from '@/lib/api';
+import { showToast } from '@/lib/toast';
 
 /**
  * CommentForm props interface
@@ -94,14 +95,14 @@ export function CommentForm({
 
       setContent('');
       onSuccess?.();
-    } catch (error: any) {
-      // Show user-friendly error message
-      if (error.response?.status === 401) {
-        alert('Please sign in to post comments');
+    } catch (error: unknown) {
+      // Show user-friendly error message via toast
+      const err = error as { response?: { status?: number } };
+      if (err.response?.status === 401) {
+        showToast.error('Please sign in to post comments');
       } else {
-        alert('Failed to post comment. Please try again.');
+        showToast.error('Failed to post comment. Please try again.');
       }
-      console.error('Failed to post comment:', error);
     } finally {
       setIsSubmitting(false);
     }

@@ -1,12 +1,12 @@
 /**
  * Ban User Handler
- * 
- * MVP: Marks user by changing role (simplified)
- * Full version would add user.status = 'BANNED'
+ *
+ * Bans a user, preventing them from logging in
+ * Sets status to BANNED with reason and audit info
  */
 
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { Inject, Logger, NotFoundException } from '@nestjs/common';
+import { Inject, Logger, NotFoundException, BadRequestException } from '@nestjs/common';
 import { BanUserCommand } from './ban-user.command';
 import { IUserRepository, USER_REPOSITORY } from '../../../domain/repositories/user.repository.interface';
 import { UserId } from '../../../domain/value-objects/user-id.vo';
@@ -30,15 +30,21 @@ export class BanUserHandler implements ICommandHandler<BanUserCommand, void> {
       throw new NotFoundException(`User with ID ${command.userId} not found`);
     }
 
-    // MVP: For now, we just log the ban
-    // Full version would set user.status = 'BANNED' and prevent login
-    
+    // Check if user is already banned
+    if (user.isBanned()) {
+      throw new BadRequestException('User is already banned');
+    }
+
+    // Prevent banning admins
+    if (user.role.value === 'ADMIN') {
+      throw new BadRequestException('Cannot ban admin users');
+    }
+
+    // Ban the user using domain logic
+    user.ban(command.reason, command.bannedBy);
+
     await this.userRepository.save(user);
 
-    this.logger.log(`✅ User ${command.userId} banned (logged for audit)`);
-    
-    // TODO: Add status column to users table
-    // TODO: Add ban_reason, banned_at, banned_by columns
-    // TODO: Prevent banned users from logging in (AuthGuard check)
+    this.logger.log(`✅ User ${command.userId} banned successfully | Reason: ${command.reason}`);
   }
 }

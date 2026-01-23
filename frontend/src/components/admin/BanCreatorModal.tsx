@@ -13,6 +13,9 @@ import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { X, Ban, Clock, AlertCircle } from 'lucide-react';
 import api from '@/lib/api';
+import { safeParseInt } from '@/lib/utils';
+import { showToast } from '@/lib/toast';
+import { useConfirm } from '@/components/ConfirmModal';
 
 interface BanCreatorModalProps {
   creator: {
@@ -26,6 +29,7 @@ interface BanCreatorModalProps {
 
 export function BanCreatorModal({ creator, isOpen, onClose }: BanCreatorModalProps) {
   const queryClient = useQueryClient();
+  const { confirm } = useConfirm();
   const [banType, setBanType] = useState<'temporary' | 'permanent'>('temporary');
   const [duration, setDuration] = useState<string>('7'); // days
   const [reason, setReason] = useState('');
@@ -34,48 +38,57 @@ export function BanCreatorModal({ creator, isOpen, onClose }: BanCreatorModalPro
   const banMutation = useMutation({
     mutationFn: async () => {
       const endpoint = `/admin/creators/${creator.id}/ban`;
-      const payload: any = { reason };
+      const payload: { reason: string; duration?: number; type: string } = { reason, type: banType };
 
       if (banType === 'temporary') {
-        const days = duration === 'custom' ? parseInt(customDuration) : parseInt(duration);
+        const days = duration === 'custom'
+          ? safeParseInt(customDuration, 0)
+          : safeParseInt(duration, 7);
         payload.duration = days;
-        payload.type = 'temporary';
-      } else {
-        payload.type = 'permanent';
       }
 
       await api.post(endpoint, payload);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'creators'] });
-      alert(`Creator ${banType === 'permanent' ? 'permanently' : 'temporarily'} banned successfully!`);
+      showToast.success(`Creator ${banType === 'permanent' ? 'permanently' : 'temporarily'} banned successfully!`);
       onClose();
       setReason('');
       setBanType('temporary');
       setDuration('7');
     },
-    onError: (error: any) => {
-      alert(error.response?.data?.message || 'Failed to ban creator');
+    onError: (error: unknown) => {
+      const err = error as { response?: { data?: { message?: string } } };
+      showToast.error(err.response?.data?.message || 'Failed to ban creator');
     },
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (reason.trim().length < 10) {
-      alert('Reason must be at least 10 characters');
+      showToast.error('Reason must be at least 10 characters');
       return;
     }
 
     if (banType === 'temporary') {
-      const days = duration === 'custom' ? parseInt(customDuration) : parseInt(duration);
-      if (!days || days < 1) {
-        alert('Please provide a valid duration');
+      const days = duration === 'custom'
+        ? safeParseInt(customDuration, 0)
+        : safeParseInt(duration, 7);
+      if (days < 1) {
+        showToast.error('Please provide a valid duration');
         return;
       }
     }
 
-    if (confirm(`Are you sure you want to ${banType === 'permanent' ? 'PERMANENTLY' : 'temporarily'} ban ${creator.username}?`)) {
+    const confirmed = await confirm({
+      title: banType === 'permanent' ? 'Permanent Ban' : 'Temporary Ban',
+      message: `Are you sure you want to ${banType === 'permanent' ? 'PERMANENTLY' : 'temporarily'} ban ${creator.username}?`,
+      confirmText: 'Ban User',
+      variant: 'danger',
+    });
+
+    if (confirmed) {
       banMutation.mutate();
     }
   };

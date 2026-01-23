@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import api from '@/lib/api';
 import { showToast } from '@/lib/toast';
+import { logger } from '@/lib/logger';
 
 type Tab = 'account' | 'privacy' | 'playback' | 'notifications';
 
@@ -199,7 +200,7 @@ export default function SettingsPage() {
       setSuccessToastVisible(true);
       setTimeout(() => setSuccessToastVisible(false), 3000);
     } catch (error) {
-      console.error('Failed to save settings:', error);
+      logger.error('Failed to save settings', error);
       showToast.error('Failed to save settings');
     }
   };

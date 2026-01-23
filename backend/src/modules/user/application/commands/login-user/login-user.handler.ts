@@ -44,6 +44,11 @@ export class LoginUserHandler
       throw new UnauthorizedException('Invalid credentials');
     }
 
+    // Check if user is banned
+    if (user.isBanned()) {
+      throw new UnauthorizedException('Account has been suspended. Contact support for assistance.');
+    }
+
     // Verify password (domain logic)
     const isValidPassword = await user.verifyPassword(command.password);
     if (!isValidPassword) {

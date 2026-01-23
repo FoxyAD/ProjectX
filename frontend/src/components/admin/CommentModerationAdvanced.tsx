@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Search, Filter, Trash2, Check, X, Eye } from 'lucide-react';
 import api from '@/lib/api';
+import { useConfirm } from '@/components/ConfirmModal';
 
 interface Comment {
   id: string;
@@ -22,6 +23,7 @@ interface Comment {
 
 export function CommentModerationAdvanced() {
   const queryClient = useQueryClient();
+  const { confirm } = useConfirm();
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'ALL'>('ALL');
   const [selectedComments, setSelectedComments] = useState<Set<string>>(new Set());
@@ -80,9 +82,15 @@ export function CommentModerationAdvanced() {
     setSelectedComments(newSelected);
   };
 
-  const handleBulkDelete = () => {
+  const handleBulkDelete = async () => {
     if (selectedComments.size === 0) return;
-    if (confirm(`Delete ${selectedComments.size} comments?`)) {
+    const confirmed = await confirm({
+      title: 'Delete Comments',
+      message: `Delete ${selectedComments.size} comments?`,
+      confirmText: 'Delete',
+      variant: 'danger',
+    });
+    if (confirmed) {
       bulkDeleteMutation.mutate(Array.from(selectedComments));
     }
   };
@@ -163,8 +171,9 @@ export function CommentModerationAdvanced() {
                   </div>
                   <div className="flex gap-2">
                     <button
-                      onClick={() => {
-                        if (confirm('Delete this comment?')) deleteMutation.mutate(comment.id);
+                      onClick={async () => {
+                        const confirmed = await confirm({ title: 'Delete Comment', message: 'Delete this comment?', confirmText: 'Delete', variant: 'danger' });
+                        if (confirmed) deleteMutation.mutate(comment.id);
                       }}
                       className="p-2 bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white rounded transition-colors"
                       title="Delete comment"

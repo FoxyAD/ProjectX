@@ -47,15 +47,15 @@ export default function CategoryPage() {
   const totalPages = data?.totalPages || 1;
   const totalVideos = data?.total || 0;
 
-  // Mock category data
+  // Category display data from API
   const categoryData = {
-    name: category?.name || slug.charAt(0).toUpperCase() + slug.slice(1),
-    description: category?.description || 'Explore amazing videos in this category',
+    name: category?.name || slug.charAt(0).toUpperCase() + slug.slice(1).replace(/-/g, ' '),
+    description: category?.description || `Browse ${slug.replace(/-/g, ' ')} videos`,
     icon: Film,
     stats: {
       videos: totalVideos,
-      views: '5.2M',
-      updated: 'Updated daily'
+      views: category?.totalViews ? `${(category.totalViews / 1000000).toFixed(1)}M` : null,
+      updated: category?.updatedAt ? `Updated ${new Date(category.updatedAt).toLocaleDateString()}` : null
     }
   };
 
@@ -173,10 +173,18 @@ export default function CategoryPage() {
             <Film className="w-4 h-4" />
             {categoryData.stats.videos.toLocaleString()} videos
           </span>
-          <span>•</span>
-          <span>{categoryData.stats.views} total views</span>
-          <span>•</span>
-          <span>{categoryData.stats.updated}</span>
+          {categoryData.stats.views && (
+            <>
+              <span>•</span>
+              <span>{categoryData.stats.views} total views</span>
+            </>
+          )}
+          {categoryData.stats.updated && (
+            <>
+              <span>•</span>
+              <span>{categoryData.stats.updated}</span>
+            </>
+          )}
         </div>
       </div>
 

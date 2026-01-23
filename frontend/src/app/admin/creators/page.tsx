@@ -17,8 +17,10 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/lib/store';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Search, Ban, Shield, Trash2, Video, Users, AlertCircle, AlertTriangle, Send } from 'lucide-react';
+import { Search, Ban, Shield, Trash2, Video, Users, AlertCircle, AlertTriangle } from 'lucide-react';
 import api from '@/lib/api';
+import { showToast } from '@/lib/toast';
+import { useConfirm } from '@/components/ConfirmModal';
 import { BanCreatorModal } from '@/components/admin/BanCreatorModal';
 import { WarningModal } from '@/components/admin/WarningModal';
 import { CreatorDetailView } from '@/components/admin/CreatorDetailView';
@@ -38,6 +40,7 @@ export default function AdminCreatorsPage() {
   const router = useRouter();
   const { user, isAuthenticated } = useAuthStore();
   const queryClient = useQueryClient();
+  const { confirm } = useConfirm();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCreator, setSelectedCreator] = useState<string | null>(null);
   const [banModal, setBanModal] = useState<{
@@ -81,10 +84,11 @@ export default function AdminCreatorsPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'creators'] });
-      alert('Creator deleted successfully');
+      showToast.success('Creator deleted successfully');
     },
-    onError: (error: any) => {
-      alert(error.response?.data?.message || 'Failed to delete creator');
+    onError: (error: unknown) => {
+      const err = error as { response?: { data?: { message?: string } } };
+      showToast.error(err.response?.data?.message || 'Failed to delete creator');
     },
   });
 
@@ -95,10 +99,11 @@ export default function AdminCreatorsPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'creators'] });
-      alert('Creator demoted to regular user');
+      showToast.success('Creator demoted to regular user');
     },
-    onError: (error: any) => {
-      alert(error.response?.data?.message || 'Failed to demote creator');
+    onError: (error: unknown) => {
+      const err = error as { response?: { data?: { message?: string } } };
+      showToast.error(err.response?.data?.message || 'Failed to demote creator');
     },
   });
 
@@ -113,14 +118,26 @@ export default function AdminCreatorsPage() {
     return matchesSearch;
   });
 
-  const handleDelete = (creator: Creator) => {
-    if (confirm(`Are you sure you want to DELETE ${creator.username}? This action cannot be undone!`)) {
+  const handleDelete = async (creator: Creator) => {
+    const confirmed = await confirm({
+      title: 'Delete Creator',
+      message: `Are you sure you want to DELETE ${creator.username}? This action cannot be undone!`,
+      confirmText: 'Delete',
+      variant: 'danger',
+    });
+    if (confirmed) {
       deleteMutation.mutate(creator.id);
     }
   };
 
-  const handleDemote = (creator: Creator) => {
-    if (confirm(`Demote ${creator.username} to regular USER? They will lose all creator privileges.`)) {
+  const handleDemote = async (creator: Creator) => {
+    const confirmed = await confirm({
+      title: 'Demote Creator',
+      message: `Demote ${creator.username} to regular USER? They will lose all creator privileges.`,
+      confirmText: 'Demote',
+      variant: 'warning',
+    });
+    if (confirmed) {
       demoteMutation.mutate(creator.id);
     }
   };

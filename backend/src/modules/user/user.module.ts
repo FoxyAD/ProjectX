@@ -76,6 +76,7 @@ import { BanUserHandler } from './application/commands/ban-user/ban-user.handler
 import { UnbanUserHandler } from './application/commands/unban-user/unban-user.handler';
 import { UpdateSettingsHandler } from './application/commands/update-settings/update-settings.handler';
 import { GetUserSettingsHandler } from './application/queries/get-user-settings/get-user-settings.handler';
+import { RefreshTokenHandler } from './application/commands/refresh-token/refresh-token.handler';
 
 const CommandHandlers = [
   RegisterUserHandler,
@@ -94,6 +95,7 @@ const CommandHandlers = [
   BanUserHandler,
   UnbanUserHandler,
   UpdateSettingsHandler,
+  RefreshTokenHandler,
 ];
 
 const QueryHandlers = [

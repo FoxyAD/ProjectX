@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { ArrowLeft, Mail } from 'lucide-react';
+import api from '@/lib/api';
 
 interface ForgotPasswordFormProps {
   onBack: () => void;
@@ -18,18 +19,17 @@ export function ForgotPasswordForm({ onBack }: ForgotPasswordFormProps) {
     setIsLoading(true);
 
     try {
-      // DISABLED: Backend endpoint not implemented
-      // Password reset functionality requires:
-      // - Email service configuration
-      // - Reset token generation
-      // - Secure token validation
-      // - Password update flow
-      
-      await new Promise(resolve => setTimeout(resolve, 500));
-      setError('Password reset feature is currently unavailable. Please contact support for assistance.');
+      await api.post('/auth/forgot-password', { email });
+      setSuccess(true);
     } catch (err) {
-      const error = err as { response?: { data?: { message?: string } } };
-      setError(error.response?.data?.message || 'Failed to send reset email');
+      const error = err as { response?: { status?: number; data?: { message?: string } } };
+      if (error.response?.status === 503) {
+        // Service unavailable - show contact support message
+        setError(error.response.data?.message || 'Password reset is temporarily unavailable. Please contact support.');
+      } else {
+        // Don't reveal whether email exists for security
+        setSuccess(true);
+      }
     } finally {
       setIsLoading(false);
     }

@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/lib/store';
 import { api } from '@/lib/api';
 import { Shield, AlertTriangle, CheckCircle, XCircle } from 'lucide-react';
+import { showToast } from '@/lib/toast';
+import { logger } from '@/lib/logger';
 
 interface NSFWSettings {
   enabled: boolean;
@@ -39,7 +41,7 @@ export default function NSFWSettingsPage() {
         const { data } = await api.get('/admin/settings/nsfw');
         setSettings(data);
       } catch (error) {
-        console.error('Failed to load NSFW settings:', error);
+        logger.error('Failed to load NSFW settings', error);
       } finally {
         setLoading(false);
       }
@@ -54,9 +56,10 @@ export default function NSFWSettingsPage() {
     setSaving(true);
     try {
       await api.post('/admin/settings/nsfw', settings);
-      alert('NSFW settings saved successfully!');
-    } catch (error: any) {
-      alert(error.response?.data?.message || 'Failed to save settings!');
+      showToast.success('NSFW settings saved successfully!');
+    } catch (error: unknown) {
+      const err = error as { response?: { data?: { message?: string } } };
+      showToast.error(err.response?.data?.message || 'Failed to save settings!');
     } finally {
       setSaving(false);
     }

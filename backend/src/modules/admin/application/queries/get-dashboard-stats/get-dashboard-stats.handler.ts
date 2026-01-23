@@ -13,6 +13,7 @@ import { VideoOrmEntity } from '../../../../video/infrastructure/persistence/typ
 import { UserOrmEntity } from '../../../../user/infrastructure/persistence/typeorm/entities/user.orm-entity';
 import { CategoryOrmEntity } from '../../../../category/infrastructure/persistence/typeorm/entities/category.orm-entity';
 import { TagOrmEntity } from '../../../../category/infrastructure/persistence/typeorm/entities/tag.orm-entity';
+import { CommentEntity } from '../../../../comment/infrastructure/persistence/typeorm/comment.orm-entity';
 
 export interface DashboardStats {
   videos: {
@@ -30,6 +31,12 @@ export interface DashboardStats {
     admins: number;
     regular: number;
   };
+  comments: {
+    total: number;
+    pending: number;
+    approved: number;
+    rejected: number;
+  };
   categories: {
     total: number;
     active: number;
@@ -42,6 +49,7 @@ export interface DashboardStats {
     videosLast7d: number;
     usersLast24h: number;
     usersLast7d: number;
+    commentsLast24h: number;
   };
 }
 
@@ -59,6 +67,8 @@ export class GetDashboardStatsHandler implements IQueryHandler<GetDashboardStats
     private readonly categoryRepository: Repository<CategoryOrmEntity>,
     @InjectRepository(TagOrmEntity)
     private readonly tagRepository: Repository<TagOrmEntity>,
+    @InjectRepository(CommentEntity)
+    private readonly commentRepository: Repository<CommentEntity>,
   ) {}
 
   async execute(): Promise<DashboardStats> {
@@ -110,35 +120,51 @@ export class GetDashboardStatsHandler implements IQueryHandler<GetDashboardStats
         this.tagRepository.count(),
       ]);
 
+      // Comment statistics
+      const [totalComments, pendingComments, approvedComments, rejectedComments, commentsLast24h] = await Promise.all([
+        this.commentRepository.count(),
+        this.commentRepository.count({ where: { moderationStatus: 'pending' } }),
+        this.commentRepository.count({ where: { moderationStatus: 'approved' } }),
+        this.commentRepository.count({ where: { moderationStatus: 'rejected' } }),
+        this.commentRepository.count({ where: { createdAt: MoreThanOrEqual(last24h) } }),
+      ]);
+
       return {
-      videos: {
-        total: totalVideos,
-        ready: readyVideos,
-        processing: processingVideos,
-        failed: failedVideos,
-        totalViews: parseInt(videoStats?.totalViews || '0'),
-        totalDuration: parseInt(videoStats?.totalDuration || '0'),
-        withNSFWDetection: videosWithNSFW,
-        withIntroOutro: videosWithIntroOutro,
-      },
-      users: {
-        total: totalUsers,
-        admins: adminUsers,
-        regular: totalUsers - adminUsers,
-      },
-      categories: {
-        total: totalCategories,
-        active: activeCategories,
-      },
-      tags: {
-        total: totalTags,
-      },
-      recentActivity: {
-        videosLast24h,
-        videosLast7d,
-        usersLast24h,
-        usersLast7d,
-      },
+        videos: {
+          total: totalVideos,
+          ready: readyVideos,
+          processing: processingVideos,
+          failed: failedVideos,
+          totalViews: parseInt(videoStats?.totalViews || '0'),
+          totalDuration: parseInt(videoStats?.totalDuration || '0'),
+          withNSFWDetection: videosWithNSFW,
+          withIntroOutro: videosWithIntroOutro,
+        },
+        users: {
+          total: totalUsers,
+          admins: adminUsers,
+          regular: totalUsers - adminUsers,
+        },
+        comments: {
+          total: totalComments,
+          pending: pendingComments,
+          approved: approvedComments,
+          rejected: rejectedComments,
+        },
+        categories: {
+          total: totalCategories,
+          active: activeCategories,
+        },
+        tags: {
+          total: totalTags,
+        },
+        recentActivity: {
+          videosLast24h,
+          videosLast7d,
+          usersLast24h,
+          usersLast7d,
+          commentsLast24h,
+        },
       };
     } catch (error) {
       this.logger.error('Failed to get dashboard stats', error);

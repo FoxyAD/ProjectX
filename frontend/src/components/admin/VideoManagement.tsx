@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import { Video, Trash2, Play, AlertCircle, CheckCircle, Clock, Loader2, Scissors, RefreshCw, Wand2 } from 'lucide-react';
+import { Video, Trash2, Play, AlertCircle, CheckCircle, Clock, Loader2, RefreshCw, Wand2 } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
+import { showToast } from '@/lib/toast';
+import { useConfirm } from '@/components/ConfirmModal';
 
 interface VideoItem {
   id: string;
@@ -21,6 +23,7 @@ interface VideoItem {
 export function VideoManagement() {
   const [page, setPage] = useState(1);
   const queryClient = useQueryClient();
+  const { confirm } = useConfirm();
 
   const { data: videos, isLoading } = useQuery({
     queryKey: ['admin', 'videos', page],
@@ -38,6 +41,10 @@ export function VideoManagement() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'videos'] });
+      showToast.success('Video deleted successfully');
+    },
+    onError: () => {
+      showToast.error('Failed to delete video');
     },
   });
 
@@ -47,6 +54,10 @@ export function VideoManagement() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'videos'] });
+      showToast.success('Intro/outro detection started');
+    },
+    onError: () => {
+      showToast.error('Failed to start intro/outro detection');
     },
   });
 
@@ -56,23 +67,45 @@ export function VideoManagement() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'videos'] });
+      showToast.success('Transcode job started');
+    },
+    onError: () => {
+      showToast.error('Failed to start transcode');
     },
   });
 
-  const handleDelete = (videoId: string, title: string) => {
-    if (confirm(`Delete video "${title}"? This action cannot be undone.`)) {
+  const handleDelete = async (videoId: string, title: string) => {
+    const confirmed = await confirm({
+      title: 'Delete Video',
+      message: `Delete video "${title}"? This action cannot be undone.`,
+      confirmText: 'Delete',
+      variant: 'danger',
+    });
+    if (confirmed) {
       deleteVideoMutation.mutate(videoId);
     }
   };
 
-  const handleDetectIntroOutro = (videoId: string, title: string) => {
-    if (confirm(`Start intro/outro detection for "${title}"?`)) {
+  const handleDetectIntroOutro = async (videoId: string, title: string) => {
+    const confirmed = await confirm({
+      title: 'Detect Intro/Outro',
+      message: `Start intro/outro detection for "${title}"?`,
+      confirmText: 'Start Detection',
+      variant: 'info',
+    });
+    if (confirmed) {
       detectIntroOutroMutation.mutate(videoId);
     }
   };
 
-  const handleManualTranscode = (videoId: string, title: string) => {
-    if (confirm(`Manually trigger transcode for "${title}"?`)) {
+  const handleManualTranscode = async (videoId: string, title: string) => {
+    const confirmed = await confirm({
+      title: 'Manual Transcode',
+      message: `Manually trigger transcode for "${title}"?`,
+      confirmText: 'Start Transcode',
+      variant: 'warning',
+    });
+    if (confirmed) {
       manualTranscodeMutation.mutate(videoId);
     }
   };

@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { X, Upload, Camera } from 'lucide-react';
 import api from '@/lib/api';
 import { showToast } from '@/lib/toast';
+import { logger } from '@/lib/logger';
 
 interface EditProfileModalProps {
   isOpen: boolean;
@@ -70,7 +71,7 @@ export function EditProfileModal({ isOpen, onClose, profile, onUpdate }: EditPro
       onUpdate();
       onClose();
     } catch (error: any) {
-      console.error('Failed to update profile:', error);
+      logger.error('Failed to update profile', error);
       const errorMessage = error?.response?.data?.message || error?.message || 'Failed to update profile';
       showToast.error(errorMessage);
     } finally {

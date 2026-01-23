@@ -21,17 +21,19 @@ interface SystemHealth {
     status: 'healthy' | 'degraded' | 'down';
     responseTime: number;
     connections: number;
+    type?: string;
   };
   redis: {
     status: 'healthy' | 'degraded' | 'down';
     memory: number;
     uptime: number;
+    responseTime?: number;
+    clients?: number;
   };
   storage: {
     total: number;
     used: number;
-    free: number;
-    percentage: number;
+    usedPercentage?: number;
   };
   queue: {
     active: number;
@@ -45,36 +47,8 @@ export function SystemHealthComplete() {
   const { data: health, isLoading } = useQuery<SystemHealth>({
     queryKey: ['admin', 'system-health'],
     queryFn: async () => {
-      try {
-        const { data } = await api.get<SystemHealth>('/admin/health');
-        return data;
-      } catch {
-        // Mock data if endpoint not ready
-        return {
-          database: {
-            status: 'healthy' as const,
-            responseTime: 12,
-            connections: 5,
-          },
-          redis: {
-            status: 'healthy' as const,
-            memory: 24.5,
-            uptime: 86400000,
-          },
-          storage: {
-            total: 100,
-            used: 45,
-            free: 55,
-            percentage: 45,
-          },
-          queue: {
-            active: 3,
-            waiting: 12,
-            completed: 1250,
-            failed: 5,
-          },
-        };
-      }
+      const { data } = await api.get<SystemHealth>('/admin/health');
+      return data;
     },
     refetchInterval: 10000, // Refresh every 10 seconds
   });
@@ -185,27 +159,27 @@ export function SystemHealthComplete() {
               <h3 className="font-semibold">Storage</h3>
             </div>
             <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-              (health?.storage?.percentage || 0) < 70 ? 'bg-green-500/10 text-green-500' :
-              (health?.storage?.percentage || 0) < 85 ? 'bg-yellow-500/10 text-yellow-500' :
+              (health?.storage?.usedPercentage || 0) < 70 ? 'bg-green-500/10 text-green-500' :
+              (health?.storage?.usedPercentage || 0) < 85 ? 'bg-yellow-500/10 text-yellow-500' :
               'bg-red-500/10 text-red-500'
             }`}>
-              {health?.storage?.percentage || 0}%
+              {Math.round(health?.storage?.usedPercentage || 0)}%
             </span>
           </div>
           <div className="space-y-3">
             <div>
               <div className="flex justify-between text-sm mb-1">
                 <span className="text-[var(--text-secondary)]">Space Used</span>
-                <span className="font-medium">{health?.storage?.used || 0}GB / {health?.storage?.total || 0}GB</span>
+                <span className="font-medium">{Math.round(health?.storage?.used || 0)}GB / {health?.storage?.total || 0}GB</span>
               </div>
               <div className="w-full bg-[var(--bg-hover)] rounded-full h-2">
                 <div
                   className={`h-2 rounded-full transition-all ${
-                    (health?.storage?.percentage || 0) < 70 ? 'bg-green-500' :
-                    (health?.storage?.percentage || 0) < 85 ? 'bg-yellow-500' :
+                    (health?.storage?.usedPercentage || 0) < 70 ? 'bg-green-500' :
+                    (health?.storage?.usedPercentage || 0) < 85 ? 'bg-yellow-500' :
                     'bg-red-500'
                   }`}
-                  style={{ width: `${health?.storage?.percentage || 0}%` }}
+                  style={{ width: `${health?.storage?.usedPercentage || 0}%` }}
                 ></div>
               </div>
             </div>

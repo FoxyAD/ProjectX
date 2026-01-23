@@ -7,6 +7,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
 import { showToast } from '@/lib/toast';
 import { RejectModal } from '@/components/RejectModal';
+import { useConfirm } from '@/components/ConfirmModal';
 
 interface QueueItem {
   id: string;
@@ -25,6 +26,7 @@ export default function ModerationQueuePage() {
   const router = useRouter();
   const { user, isAuthenticated } = useAuthStore();
   const queryClient = useQueryClient();
+  const { confirm } = useConfirm();
   const [rejectModalOpen, setRejectModalOpen] = useState(false);
   const [videoToReject, setVideoToReject] = useState<{ id: string; title: string } | null>(null);
 
@@ -67,8 +69,14 @@ export default function ModerationQueuePage() {
     },
   });
 
-  const handleApprove = (videoId: string, title: string) => {
-    if (confirm(`Approve video: "${title}"?`)) {
+  const handleApprove = async (videoId: string, title: string) => {
+    const confirmed = await confirm({
+      title: 'Approve Video',
+      message: `Approve video: "${title}"?`,
+      confirmText: 'Approve',
+      variant: 'default',
+    });
+    if (confirmed) {
       approveVideoMutation.mutate(videoId);
     }
   };

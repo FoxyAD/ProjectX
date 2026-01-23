@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { FolderTree, Plus, Trash2, Edit2, Loader2 } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
+import { useConfirm } from '@/components/ConfirmModal';
 
 interface Category {
   id: string;
@@ -16,6 +17,7 @@ export function CategoryManagement() {
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [formData, setFormData] = useState({ name: '', description: '' });
   const queryClient = useQueryClient();
+  const { confirm } = useConfirm();
 
   const { data: categories, isLoading } = useQuery({
     queryKey: ['admin', 'categories'],
@@ -52,8 +54,14 @@ export function CategoryManagement() {
     }
   };
 
-  const handleDelete = (categoryId: string, name: string) => {
-    if (confirm(`Delete category "${name}"? Videos will not be deleted.`)) {
+  const handleDelete = async (categoryId: string, name: string) => {
+    const confirmed = await confirm({
+      title: 'Delete Category',
+      message: `Delete category "${name}"? Videos will not be deleted.`,
+      confirmText: 'Delete',
+      variant: 'danger',
+    });
+    if (confirmed) {
       deleteMutation.mutate(categoryId);
     }
   };
